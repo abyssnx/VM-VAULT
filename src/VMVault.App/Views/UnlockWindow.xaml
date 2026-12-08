@@ -1,0 +1,30 @@
+<Window x:Class="VMVault.App.Views.UnlockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VM Vault" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource PageBrush}" Foreground="{DynamicResource TextBrush}"
+        Icon="/Assets/vmvault-256.png">
+    <StackPanel Margin="36,28,36,32">
+        <Image Source="{StaticResource Logo}" Width="72" Height="72" HorizontalAlignment="Center"/>
+        <TextBlock Text="VM Vault" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,2"/>
+        <TextBlock x:Name="Subtitle" Style="{StaticResource Muted}" HorizontalAlignment="Center" TextAlignment="Center"/>
+
+        <TextBlock Text="Contraseña maestra" Style="{StaticResource Label}" Margin="0,22,0,4"/>
+        <PasswordBox x:Name="Password" KeyDown="OnKeyDown" PasswordChanged="OnPasswordChanged" AutomationProperties.Name="Contraseña maestra"/>
+
+        <StackPanel x:Name="CreatePanel" Visibility="Collapsed">
+            <TextBlock Text="Repite la contraseña" Style="{StaticResource Label}" Margin="0,10,0,4"/>
+            <PasswordBox x:Name="Confirm" KeyDown="OnKeyDown" AutomationProperties.Name="Repetir contraseña maestra"/>
+            <ProgressBar x:Name="Strength" Height="4" Margin="0,10,0,2" Maximum="4"/>
+            <TextBlock x:Name="StrengthText" Style="{StaticResource Muted}" FontSize="12"/>
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="12">
+                <TextBlock Style="{StaticResource Muted}" FontSize="12"
+                           Text="La contraseña maestra no se puede recuperar. Si la olvidas, los datos de la bóveda serán irrecuperables. Usa al menos 12 caracteres o una frase de contraseña."/>
+            </Border>
+        </StackPanel>
+
+        <TextBlock x:Name="Error" Foreground="{DynamicResource DangerBrush}" Margin="0,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+        <Button x:Name="Go" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Margin="0,18,0,0" Padding="0,9" Click="OnGo"/>
+        <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="3" Margin="0,8,0,0" Visibility="Hidden"/>
+    </StackPanel>
+</Window>

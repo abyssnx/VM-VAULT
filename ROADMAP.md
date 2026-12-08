@@ -1,19 +1,12 @@
 # Roadmap
 
-## Hecho (0.1.0)
-Fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+## Hecho
+- **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+- **0.2.0**: cierre de ventanas secundarias al bloquear, espera progresiva tras fallos de desbloqueo, actualización sobre 0.1.0 verificada, aviso de valores fuera de rango en Configuración, CI en GitHub Actions y búsqueda rápida Ctrl+K.
 
-## 0.2.0 — plan priorizado
-
-### P0 · Seguridad y robustez (bloquean la versión)
-1. **Cerrar diálogos al bloquear.** Si la bóveda se bloquea con el editor de credenciales abierto, las notas privadas descifradas podrían seguir en pantalla o reaparecer al desbloquear. Todas las ventanas secundarias se cerrarán al bloquear, con una prueba de UI.
-2. **Freno a intentos de desbloqueo.** Añadir espera progresiva tras fallos consecutivos de contraseña maestra (además del coste de Argon2id).
-3. **Actualización sobre 0.1.0.** Instalar 0.2 encima de 0.1 y verificar que la bóveda, los ajustes y las copias se conservan. Añadir una prueba de migración de esquema.
-4. **Validación de campos numéricos en Configuración.** Los valores no válidos hoy se ignoran sin aviso; se mostrará un error en el propio campo.
-5. **CI en GitHub Actions** (windows-latest) con `dotnet test`, `dotnet list package --vulnerable` y la compilación del instalador en cada push.
+## 0.3.0 — siguiente
 
 ### P1 · Rapidez de acceso a credenciales (objetivo principal de uso diario)
-6. **Paleta rápida (Ctrl+K).** Buscar una máquina o credencial y copiar el usuario o la contraseña con el teclado, sin navegar por la interfaz.
 7. **Atajos en el listado.** Ctrl+Shift+U y Ctrl+Shift+P copian el usuario y la contraseña de la credencial principal de la máquina seleccionada.
 8. **Menú de la bandeja** con favoritos: copiar credenciales sin abrir la ventana.
 9. **Búsqueda global en vivo** con resultados de máquinas y credenciales mientras se escribe.
@@ -29,7 +22,7 @@ Fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciale
 15. Exportación de la documentación de una máquina a Markdown, sin contraseñas.
 16. Proveedor Hyper-V.
 
-## Verificación pendiente (antes de publicar 0.2)
+## Verificación pendiente
 | Qué | Cómo |
 |---|---|
 | Iniciar, apagar, suspender y abrir en VirtualBox | Con una VM desechable creada para la prueba, nunca con las tuyas sin permiso |

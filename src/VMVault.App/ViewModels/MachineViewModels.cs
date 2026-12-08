@@ -1,0 +1,300 @@
+﻿using System.Collections.ObjectModel;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using VMVault.App.Services;
+using VMVault.App.Views;
+using VMVault.Core.Abstractions;
+using VMVault.Core.Model;
+
+namespace VMVault.App.ViewModels;
+
+/// <summary>A machine as shown in lists and cards, with quick actions.</summary>
+public sealed partial class MachineRowViewModel(MainViewModel main, Machine m) : ObservableObject
+{
+    public Machine Model => m;
+    public string Name => m.Name;
+    public HypervisorKind Hypervisor => m.Hypervisor;
+    public MachineState State => m.State;
+    public string? Ip => m.PrimaryIp;
+    public string IpText => m.PrimaryIp ?? "sin IP";
+    public string Os => m.OsVersion ?? m.Detected.OsType ?? "";
+    public string Category => main.CategoryName(m.CategoryId);
+    public string Tags => string.Join(", ", m.Tags);
+    public bool Favorite => m.Favorite;
+    public int CredentialCount => main.Vault.Credentials.Count(c => c.MachineId == m.Id);
+    public string Hardware => m.Detected.Cpus is null && m.Detected.MemoryMb is null ? "" : $"{m.Detected.Cpus} vCPU · {m.Detected.MemoryMb / 1024.0:0.#} GB";
+    public bool CanControl => !m.IsManual && m.State != MachineState.Missing;
+    public bool IsRunning => m.State is MachineState.Running or MachineState.Paused;
+
+    [RelayCommand] void Open() => main.OpenMachine(m);
+
+    [RelayCommand]
+    void ToggleFavorite()
+    {
+        m.Favorite = !m.Favorite;
+        main.Vault.Save(m);
+        OnPropertyChanged(nameof(Favorite));
+    }
+
+    [RelayCommand]
+    void CopyIp() { if (Ip != null) main.Clipboard.CopyText(Ip, "IP"); }
+
+    [RelayCommand] Task Start() => Act(MachineAction.Start, "Iniciando…");
+    [RelayCommand] Task StartHeadless() => Act(MachineAction.StartHeadless, "Iniciando en segundo plano…");
+    [RelayCommand] Task Shutdown() => Act(MachineAction.ShutdownAcpi, "Enviando apagado ordenado…");
+    [RelayCommand] Task Suspend() => Act(MachineAction.Suspend, "Suspendiendo…");
+    [RelayCommand] Task Console() => Act(MachineAction.OpenConsole, "Abriendo hipervisor…");
+
+    async Task Act(MachineAction a, string text)
+    {
+        await main.Run(text, () => main.Inventory.ExecuteAsync(m, a));
+        Changed();
+    }
+
+    public void Changed()
+    {
+        foreach (var p in new[] { nameof(State), nameof(Ip), nameof(IpText), nameof(IsRunning), nameof(CanControl), nameof(Name), nameof(Favorite), nameof(Category), nameof(Tags) })
+            OnPropertyChanged(p);
+    }
+}
+
+public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
+{
+    readonly MainViewModel _main;
+    readonly Func<Machine, bool> _scope;
+    readonly Category? _category;
+    List<MachineRowViewModel> _all = new();
+
+    public string Title { get; }
+    public bool AllowAdd { get; }
+    public ObservableCollection<MachineRowViewModel> Items { get; } = new();
+    public IReadOnlyList<string> StateFilters { get; } = ["Todos los estados", "En ejecución", "Apagadas", "Suspendidas", "No encontradas"];
+
+    [ObservableProperty] string _search = "";
+    [ObservableProperty] string _stateFilter = "Todos los estados";
+    [ObservableProperty] bool _cardView;
+    [ObservableProperty] MachineRowViewModel? _selected;
+
+    public MachinesViewModel(MainViewModel main, string title, Func<Machine, bool> scope, bool allowAdd = false, Category? category = null)
+    {
+        _main = main; _scope = scope; _category = category; Title = title; AllowAdd = true;
+        _cardView = main.Settings.Current.MachinesView == "Cards";
+        Refresh();
+    }
+
+    public int Count => Items.Count;
+
+    public void Refresh()
+    {
+        _all = _main.Vault.Machines.Where(_scope).OrderByDescending(m => m.Favorite).ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(m => new MachineRowViewModel(_main, m)).ToList();
+        ApplyFilter();
+    }
+
+    partial void OnSearchChanged(string value) => ApplyFilter();
+    partial void OnStateFilterChanged(string value) => ApplyFilter();
+    partial void OnCardViewChanged(bool value) { _main.Settings.Current.MachinesView = value ? "Cards" : "Table"; _main.Settings.Save(); }
+
+    void ApplyFilter()
+    {
+        var terms = Search.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Items.Clear();
+        foreach (var r in _all.Where(r => MatchesState(r.Model) && terms.All(t => Matches(r.Model, t)))) Items.Add(r);
+        OnPropertyChanged(nameof(Count));
+    }
+
+    bool MatchesState(Machine m) => StateFilter switch
+    {
+        "En ejecución" => m.State is MachineState.Running or MachineState.Paused,
+        "Apagadas" => m.State == MachineState.Off,
+        "Suspendidas" => m.State == MachineState.Suspended,
+        "No encontradas" => m.State == MachineState.Missing,
+        _ => true,
+    };
+
+    /// <summary>Global search: name, IP, hostname, domain, OS, tags, category, hypervisor and credential user/title.</summary>
+    bool Matches(Machine m, string t)
+    {
+        bool C(string? s) => s?.Contains(t, StringComparison.CurrentCultureIgnoreCase) == true;
+        return C(m.Name) || C(m.Hostname) || C(m.Domain) || C(m.OsVersion) || C(m.Detected.OsType) || m.AllIps.Any(C)
+            || m.Tags.Any(C) || C(_main.CategoryName(m.CategoryId)) || C(Labels.Hypervisor(m.Hypervisor)) || C(m.ServicesAndPorts)
+            || m.Detected.Adapters.Any(a => C(a.Mac))
+            || _main.Vault.Credentials.Any(c => c.MachineId == m.Id && (C(c.Username) || C(c.Title) || C(c.Domain)));
+    }
+
+    [RelayCommand]
+    void AddManual()
+    {
+        var name = InputDialog.Ask("Nueva máquina manual", "Nombre de la máquina:", "");
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var m = new Machine { Hypervisor = HypervisorKind.Manual, DisplayName = name.Trim(), CategoryId = _category?.Id };
+        _main.Vault.Save(m);
+        _main.OpenMachine(m);
+    }
+
+    [RelayCommand] Task RefreshInventory() => _main.RefreshInventory();
+}
+
+public sealed partial class MachineDetailViewModel : ObservableObject, IRefreshable
+{
+    readonly MainViewModel _main;
+    public Machine M { get; }
+    public MachineRowViewModel Row { get; }
+    public ObservableCollection<CredentialItemViewModel> Credentials { get; } = new();
+    public ObservableCollection<CategoryOption> CategoryOptions { get; }
+
+    // editable manual fields (bound two-way, saved explicitly)
+    [ObservableProperty] string _displayName;
+    [ObservableProperty] string _osVersion;
+    [ObservableProperty] string _hostname;
+    [ObservableProperty] string _domain;
+    [ObservableProperty] string _manualIps;
+    [ObservableProperty] string _servicesAndPorts;
+    [ObservableProperty] string _tags;
+    [ObservableProperty] string _notes;
+    [ObservableProperty] string _sshPort;
+    [ObservableProperty] string _rdpPort;
+    [ObservableProperty] string _webUrl;
+    [ObservableProperty] CategoryOption? _category;
+    [ObservableProperty] bool _dirty;
+    [ObservableProperty] int _tab;
+
+    public MachineDetailViewModel(MainViewModel main, Machine m)
+    {
+        _main = main; M = m; Row = new MachineRowViewModel(main, m);
+        CategoryOptions = main.CategoryOptions();
+        _displayName = m.DisplayName ?? ""; _osVersion = m.OsVersion ?? ""; _hostname = m.Hostname ?? ""; _domain = m.Domain ?? "";
+        _manualIps = string.Join(", ", m.ManualIps); _servicesAndPorts = m.ServicesAndPorts ?? ""; _tags = string.Join(", ", m.Tags);
+        _notes = m.Notes; _sshPort = m.SshPort?.ToString() ?? ""; _rdpPort = m.RdpPort?.ToString() ?? ""; _webUrl = m.WebUrl ?? "";
+        _category = CategoryOptions.FirstOrDefault(o => o.Id == m.CategoryId) ?? CategoryOptions[0];
+        _dirty = false;
+        LoadCredentials();
+        if (!m.IsManual && m.State != MachineState.Missing) _ = RefreshDetails();
+    }
+
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName is not (nameof(Dirty) or nameof(Tab))) Dirty = true;
+    }
+
+    public string Title => M.Name;
+    public string HypervisorText => Labels.Hypervisor(M.Hypervisor);
+    public string StateText => Labels.State(M.State);
+    public string? DetectedName => M.IsManual ? null : M.Detected.Name;
+    public string DetectedOs => M.Detected.OsType ?? "—";
+    public string DetectedIps => M.Detected.IpAddresses.Count == 0 ? (M.IsManual ? "—" : "No disponible (requiere VMware Tools / Guest Additions y máquina encendida)") : string.Join(", ", M.Detected.IpAddresses);
+    public string Cpu => M.Detected.Cpus?.ToString() ?? "—";
+    public string Memory => M.Detected.MemoryMb is { } mb ? $"{mb} MB" : "—";
+    public IEnumerable<DiskInfo> Disks => M.Detected.Disks;
+    public IEnumerable<NetworkAdapterInfo> Adapters => M.Detected.Adapters;
+    public IEnumerable<string> Snapshots => M.Detected.Snapshots;
+    public string? CurrentSnapshot => M.Detected.CurrentSnapshot;
+    public string ConfigPath => M.ConfigPath ?? "—";
+    public string ExternalId => M.ExternalId ?? "—";
+    public string Created => M.CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+    public string LastSeen => Labels.Ago(M.LastSeenUtc);
+    public string LastUsed => Labels.Ago(M.LastUsedUtc);
+    public string Refreshed => Labels.Ago(M.Detected.RefreshedUtc);
+    public bool IsMissing => M.State == MachineState.Missing;
+    public bool IsManual => M.IsManual;
+    public string TargetHost => M.PrimaryIp ?? M.Hostname ?? "";
+
+    void LoadCredentials()
+    {
+        Credentials.Clear();
+        foreach (var c in _main.Vault.Credentials.Where(c => c.MachineId == M.Id).OrderByDescending(c => c.Favorite).ThenBy(c => c.Title))
+            Credentials.Add(new CredentialItemViewModel(_main, c, this));
+    }
+
+    public void Refresh()
+    {
+        LoadCredentials();
+        Row.Changed();
+        foreach (var p in new[] { nameof(Title), nameof(StateText), nameof(DetectedIps), nameof(Cpu), nameof(Memory), nameof(Disks), nameof(Adapters),
+                     nameof(Snapshots), nameof(CurrentSnapshot), nameof(ConfigPath), nameof(LastSeen), nameof(Refreshed), nameof(IsMissing), nameof(TargetHost), nameof(DetectedOs) })
+            OnPropertyChanged(p);
+        Dirty = false;
+    }
+
+    [RelayCommand]
+    async Task RefreshDetails()
+    {
+        bool wasDirty = Dirty;
+        try { await _main.Inventory.RefreshAsync(M); }
+        catch (Exception ex) when (ex is HypervisorException or System.IO.IOException) { _main.Notify($"No se pudo consultar el hipervisor: {ex.Message}"); }
+        Refresh();
+        Dirty = wasDirty;
+    }
+
+    [RelayCommand]
+    void Save()
+    {
+        M.DisplayName = NullIfEmpty(DisplayName);
+        M.OsVersion = NullIfEmpty(OsVersion);
+        M.Hostname = NullIfEmpty(Hostname);
+        M.Domain = NullIfEmpty(Domain);
+        M.ManualIps = Split(ManualIps);
+        M.ServicesAndPorts = NullIfEmpty(ServicesAndPorts);
+        M.Tags = Split(Tags);
+        M.Notes = Notes;
+        M.SshPort = int.TryParse(SshPort, out var s) && s is > 0 and < 65536 ? s : null;
+        M.RdpPort = int.TryParse(RdpPort, out var r) && r is > 0 and < 65536 ? r : null;
+        M.WebUrl = NullIfEmpty(WebUrl);
+        M.CategoryId = Category?.Id;
+        _main.Vault.Save(M);
+        OnPropertyChanged(nameof(Title));
+        Row.Changed();
+        Dirty = false;
+        _main.Notify("Cambios guardados.");
+    }
+
+    static string? NullIfEmpty(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+    static List<string> Split(string s) => s.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    [RelayCommand]
+    void AddCredential()
+    {
+        var c = new Credential { MachineId = M.Id, Domain = string.IsNullOrWhiteSpace(Domain) ? null : Domain };
+        if (CredentialDialog.Edit(_main, c, isNew: true)) { _main.Vault.Save(c); LoadCredentials(); }
+    }
+
+    [RelayCommand]
+    void Delete()
+    {
+        var creds = _main.Vault.Credentials.Count(c => c.MachineId == M.Id);
+        var msg = $"¿Eliminar «{M.Name}» de VM Vault?\n\nSe borrarán también sus {creds} credenciales y sus notas. La máquina virtual NO se modifica ni se elimina del hipervisor.";
+        if (MessageBox.Show(msg, "Eliminar máquina", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        _main.Vault.Delete(M);
+        _main.Notify("Máquina eliminada de VM Vault.");
+        _main.BackCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    void Ssh()
+    {
+        var cred = Credentials.Select(c => c.Model).FirstOrDefault(c => c.AccountType is AccountType.Ssh or AccountType.Root) ?? Credentials.FirstOrDefault()?.Model;
+        Try(() => ConnectionLauncher.Ssh(Host(), M.SshPort ?? 22, cred?.Username), "Abriendo SSH. La contraseña no se envía automáticamente: cópiala desde la credencial.");
+    }
+
+    [RelayCommand]
+    void Rdp() => Try(() => ConnectionLauncher.Rdp(Host(), M.RdpPort ?? 3389), "Abriendo Escritorio remoto. Copia la contraseña desde la credencial.");
+
+    [RelayCommand]
+    void Web() => Try(() => ConnectionLauncher.Web(string.IsNullOrWhiteSpace(M.WebUrl) ? $"https://{Host()}" : M.WebUrl!), null);
+
+    [RelayCommand]
+    void OpenFolder() { if (M.ConfigPath != null) Try(() => ConnectionLauncher.OpenFolder(M.ConfigPath), null); }
+
+    [RelayCommand]
+    void Copy(string? text) { if (!string.IsNullOrWhiteSpace(text) && text != "—") _main.Clipboard.CopyText(text, "Valor"); }
+
+    string Host() => string.IsNullOrWhiteSpace(TargetHost) ? throw new InvalidOperationException("Define una IP u hostname para esta máquina.") : TargetHost;
+
+    void Try(Action a, string? ok)
+    {
+        try { a(); M.LastUsedUtc = DateTime.UtcNow; _main.Vault.Save(M); if (ok != null) _main.Notify(ok); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { _main.Notify(ex.Message); }
+    }
+}

@@ -1,0 +1,185 @@
+using System.Collections.ObjectModel;
+using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using VMVault.App.Services;
+using VMVault.Core.Model;
+
+namespace VMVault.App.ViewModels;
+
+public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, Manual, Credentials, Favorites, Categories, Backups, Settings }
+
+public sealed record NavItem(NavPage Page, string Glyph, string Title, bool SectionStart = false);
+
+public sealed partial class MainViewModel : ObservableObject
+{
+    public VaultService Vault { get; }
+    public InventoryService Inventory { get; }
+    public ClipboardService Clipboard { get; }
+    public SettingsService Settings { get; }
+    public BackupService Backups { get; }
+    public AppPaths Paths { get; }
+
+    public IReadOnlyList<NavItem> Nav { get; } =
+    [
+        new(NavPage.Dashboard, "", "Inicio"),
+        new(NavPage.AllMachines, "", "Todas las máquinas", true),
+        new(NavPage.VMware, "", "VMware"),
+        new(NavPage.VirtualBox, "", "VirtualBox"),
+        new(NavPage.Manual, "", "Máquinas manuales"),
+        new(NavPage.Credentials, "", "Credenciales", true),
+        new(NavPage.Favorites, "", "Favoritos"),
+        new(NavPage.Categories, "", "Categorías"),
+        new(NavPage.Backups, "", "Copias de seguridad", true),
+        new(NavPage.Settings, "", "Configuración"),
+    ];
+
+    [ObservableProperty] NavPage _currentNav = NavPage.Dashboard;
+    [ObservableProperty] object? _currentPage;
+    [ObservableProperty] string _globalSearch = "";
+    [ObservableProperty] string? _toast;
+    [ObservableProperty] bool _busy;
+    [ObservableProperty] string? _busyText;
+
+    readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    readonly Stack<object> _back = new();
+
+    public MainViewModel(VaultService vault, InventoryService inventory, ClipboardService clipboard, SettingsService settings, BackupService backups, AppPaths paths)
+    {
+        Vault = vault; Inventory = inventory; Clipboard = clipboard; Settings = settings; Backups = backups; Paths = paths;
+        _toastTimer.Tick += (_, _) => { Toast = null; _toastTimer.Stop(); };
+        clipboard.Notice += Notify;
+        vault.Unlocked += OnUnlocked;
+        vault.Locked += () => { CurrentPage = null; _back.Clear(); };
+        if (vault.IsUnlocked) OnUnlocked(); // created after the first unlock
+    }
+
+    public void Notify(string msg)
+    {
+        Toast = msg;
+        _toastTimer.Stop();
+        _toastTimer.Start();
+    }
+
+    async void OnUnlocked()
+    {
+        Navigate(NavPage.Dashboard);
+        try
+        {
+            if (await Backups.AutoBackupIfDueAsync() is { } file) Notify($"Copia automática creada: {System.IO.Path.GetFileName(file)}");
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { Notify($"No se pudo crear la copia automática: {ex.Message}"); }
+        if (Settings.Current.RefreshInventoryOnUnlock) await RefreshInventory();
+        else await Inventory.DetectAsync();
+    }
+
+    partial void OnCurrentNavChanged(NavPage value) => Navigate(value);
+
+    public void Navigate(NavPage page)
+    {
+        if (!Vault.IsUnlocked) return;
+        _back.Clear();
+        if (CurrentNav != page) { CurrentNav = page; return; } // re-enters through OnCurrentNavChanged
+        CurrentPage = page switch
+        {
+            NavPage.Dashboard => new DashboardViewModel(this),
+            NavPage.AllMachines => new MachinesViewModel(this, "Todas las máquinas", _ => true),
+            NavPage.VMware => new MachinesViewModel(this, "VMware Workstation", m => m.Hypervisor == HypervisorKind.VMware),
+            NavPage.VirtualBox => new MachinesViewModel(this, "Oracle VirtualBox", m => m.Hypervisor == HypervisorKind.VirtualBox),
+            NavPage.Manual => new MachinesViewModel(this, "Máquinas manuales", m => m.Hypervisor == HypervisorKind.Manual, allowAdd: true),
+            NavPage.Favorites => new MachinesViewModel(this, "Favoritos", m => m.Favorite || Vault.Credentials.Any(c => c.MachineId == m.Id && c.Favorite)),
+            NavPage.Credentials => new CredentialsViewModel(this),
+            NavPage.Categories => new CategoriesViewModel(this),
+            NavPage.Backups => new BackupsViewModel(this),
+            NavPage.Settings => new SettingsViewModel(this),
+            _ => null,
+        };
+    }
+
+    public void OpenMachine(Machine m)
+    {
+        if (CurrentPage != null) _back.Push(CurrentPage);
+        CurrentPage = new MachineDetailViewModel(this, m);
+    }
+
+    public void ShowCategory(Category c)
+    {
+        if (CurrentPage != null) _back.Push(CurrentPage);
+        var ids = DescendantIds(c.Id);
+        CurrentPage = new MachinesViewModel(this, c.Name, m => m.CategoryId is { } id && ids.Contains(id), allowAdd: true, category: c);
+    }
+
+    HashSet<Guid> DescendantIds(Guid root)
+    {
+        var set = new HashSet<Guid> { root };
+        bool grew = true;
+        while (grew) grew = Vault.Categories.Where(c => c.ParentId is { } p && set.Contains(p)).Aggregate(false, (g, c) => set.Add(c.Id) | g);
+        return set;
+    }
+
+    [RelayCommand]
+    void Back()
+    {
+        if (_back.Count > 0) { CurrentPage = _back.Pop(); (CurrentPage as IRefreshable)?.Refresh(); }
+        else Navigate(CurrentNav);
+    }
+
+    [RelayCommand]
+    void Search()
+    {
+        var page = new MachinesViewModel(this, "Resultados de búsqueda", _ => true) { Search = GlobalSearch.Trim() };
+        CurrentNav = NavPage.AllMachines;
+        CurrentPage = page;
+    }
+
+    [RelayCommand]
+    void Lock() => Vault.Lock();
+
+    [RelayCommand]
+    void ToggleTheme()
+    {
+        Settings.Current.Theme = Settings.Current.Theme == "Light" ? "Dark" : "Light";
+        Settings.Save();
+        App.ApplyTheme(Settings.Current.Theme);
+    }
+
+    [RelayCommand]
+    public async Task RefreshInventory()
+    {
+        if (Busy) return;
+        Busy = true; BusyText = "Actualizando inventario…";
+        try
+        {
+            var summary = await Inventory.RefreshAllAsync();
+            Notify(summary);
+            (CurrentPage as IRefreshable)?.Refresh();
+        }
+        finally { Busy = false; BusyText = null; }
+    }
+
+    /// <summary>Runs an action reporting errors as a toast instead of crashing.</summary>
+    public async Task Run(string busyText, Func<Task> action, string? done = null)
+    {
+        Busy = true; BusyText = busyText;
+        try { await action(); if (done != null) Notify(done); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { Notify($"Error: {ex.Message}"); }
+        finally { Busy = false; BusyText = null; }
+    }
+
+    public string CategoryName(Guid? id)
+    {
+        if (id is null) return "";
+        var c = Vault.Categories.FirstOrDefault(x => x.Id == id);
+        if (c is null) return "";
+        var parent = c.ParentId is { } p ? Vault.Categories.FirstOrDefault(x => x.Id == p) : null;
+        return parent is null ? c.Name : $"{parent.Name} › {c.Name}";
+    }
+
+    public ObservableCollection<CategoryOption> CategoryOptions() =>
+        new(new[] { new CategoryOption(null, "(sin categoría)") }
+            .Concat(Vault.Categories.Select(c => new CategoryOption(c.Id, CategoryName(c.Id))).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase)));
+}
+
+public sealed record CategoryOption(Guid? Id, string Name);
+
+public interface IRefreshable { void Refresh(); }

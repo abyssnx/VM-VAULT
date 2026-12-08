@@ -36,6 +36,7 @@ Los ejecutables **no están firmados digitalmente**; Windows SmartScreen puede m
 | Leer el inventario de los hipervisores | F5 o botón «Actualizar inventario» |
 | Abrir la ficha de una máquina | Clic en su nombre, doble clic en la fila o menú contextual |
 | Buscar en todo | Ctrl+F |
+| Búsqueda rápida: copiar contraseña (Intro), usuario (Ctrl+U) o abrir la ficha (Ctrl+O) | Ctrl+K |
 | Bloquear la bóveda | Ctrl+L, icono del candado o menú de la bandeja |
 | Volver atrás | Alt+← |
 

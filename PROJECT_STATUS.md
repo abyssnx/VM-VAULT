@@ -1,13 +1,18 @@
 # Estado del proyecto
 
-Actualizado: 2026-12-09 · versión 0.1.0
+Actualizado: 2026-12-09 · versión 0.2.0
 
 ## Verificado
-- `dotnet test`: 33 pruebas superadas (cifrado, vector RFC 9106, contraseña incorrecta, manipulación e intercambio de registros, rebaja de parámetros KDF, cambio de contraseña maestra, copia y verificación, bóveda bloqueada, rutas con espacios, inyección de argumentos, parsers de VBoxManage/VMX/vmrun, sincronización con máquinas movidas, clones y desaparecidas, CSV).
+- `dotnet test`: 37 pruebas superadas (espera progresiva de desbloqueo, compatibilidad con bóvedas de esquema v1 y rechazo de esquemas futuros, cifrado, vector RFC 9106, contraseña incorrecta, manipulación e intercambio de registros, rebaja de parámetros KDF, cambio de contraseña maestra, copia y verificación, bóveda bloqueada, rutas con espacios, inyección de argumentos, parsers de VBoxManage/VMX/vmrun, sincronización con máquinas movidas, clones y desaparecidas, CSV).
 - Integración real de solo lectura con VirtualBox 7.2.4 (detección y listado).
 - Detección real de VMware Workstation 17.6.4 (sin máquinas registradas en el equipo de pruebas).
 - Interfaz probada en modo portable: creación y desbloqueo de bóveda, dashboard, listado, ficha, alta de credencial, copia de contraseña y limpieza del portapapeles (incluido respetar una copia posterior del usuario).
+- 0.2.0 en modo portable (UI Automation): el autobloqueo cierra un diálogo abierto y muestra la pantalla de desbloqueo; la espera progresiva aparece tras 3 fallos; un valor fuera de rango (5000 min) se ajusta a 1440 con aviso; Ctrl+K copia contraseña y usuario y abre la ficha.
+- Actualización 0.1.0 → 0.2.0 con el instalador: misma carpeta, una sola entrada de desinstalación con versión 0.2.0; la desinstalación posterior elimina el programa y el acceso del menú Inicio. La conservación de la bóveda se apoya en que el instalador nunca escribe en `%LOCALAPPDATA%\VMVault` y en la prueba de compatibilidad de esquema; no se ha probado con una bóveda real instalada.
 - Instalador: instalación silenciosa por usuario, arranque del ejecutable instalado, desinstalación conservando `%LOCALAPPDATA%\VMVault`.
+
+## Incidencias corregidas en 0.2.0
+- El `.gitignore` contenía el patrón `*.app`, que en Windows coincidía con `src/VMVault.App`: el código de la interfaz no estaba en el repositorio en 0.1.0 (los binarios publicados sí eran correctos). Corregido; CI compila ahora desde un clon limpio.
 
 ## Pendiente de verificar en uso real
 - Acciones iniciar/apagar/suspender contra máquinas reales (no se han ejecutado para no alterar las VMs del usuario).

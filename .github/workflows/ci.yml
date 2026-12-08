@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Tests
+        run: dotnet test VMVault.sln -c Release
+
+      - name: Dependencias vulnerables
+        shell: pwsh
+        run: |
+          $out = dotnet list VMVault.sln package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Host $out
+          if ($out -match "tiene los siguientes paquetes vulnerables|has the following vulnerable packages") { throw "Paquetes vulnerables detectados" }
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build (instalador + portable)
+        shell: pwsh
+        run: .\build.ps1 -SkipTests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vmvault-build
+          path: |
+            artifacts/*.exe
+            artifacts/*.zip
+            artifacts/SHA256SUMS.txt
+          retention-days: 14

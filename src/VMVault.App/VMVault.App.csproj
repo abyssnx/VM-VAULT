@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- NotifyIcon (tray) comes from WinForms; its global usings are removed to avoid clashes with WPF types -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>VMVault</AssemblyName>
+    <RootNamespace>VMVault.App</RootNamespace>
+    <ApplicationIcon>Assets\vmvault.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NeutralLanguage>es-ES</NeutralLanguage>
+    <!-- WPF0001: Fluent ThemeMode is marked experimental in .NET 10 -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\*.png" />
+    <Content Include="Assets\vmvault.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VMVault.Core\VMVault.Core.csproj" />
+    <ProjectReference Include="..\VMVault.Security\VMVault.Security.csproj" />
+    <ProjectReference Include="..\VMVault.Infrastructure\VMVault.Infrastructure.csproj" />
+    <ProjectReference Include="..\VMVault.Hypervisors\VMVault.Hypervisors.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+  </ItemGroup>
+
+</Project>

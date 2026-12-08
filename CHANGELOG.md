@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.2.0] - 2026-12-09
+
+### Añadido
+- Búsqueda rápida con Ctrl+K: localizar credenciales y máquinas y copiar la contraseña (Intro), el usuario (Ctrl+U) o abrir la ficha (Ctrl+O).
+- Espera progresiva tras 3 intentos fallidos de contraseña maestra (1, 2, 4… hasta 30 s).
+- CI en GitHub Actions: pruebas, dependencias vulnerables, instalador y versión portable en cada push.
+- Pruebas de compatibilidad: una bóveda de esquema v1 (formato 0.1.0) sigue abriéndose y un esquema futuro se rechaza sin modificar el archivo. 37 pruebas.
+
+### Cambiado
+- Al bloquear la bóveda se cierran todas las ventanas secundarias (editor de credenciales, diálogos), no solo la principal.
+- Los valores fuera de rango en Configuración se ajustan y se avisa al usuario.
+- Elementos de la barra lateral con nombre accesible (lectores de pantalla y UI Automation).
+
 ## [0.1.0] - 2026-12-09
 
 Primera versión funcional.

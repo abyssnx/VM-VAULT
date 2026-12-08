@@ -228,3 +228,27 @@ public class VaultStoreTests
         Assert.Throws<VaultLockedException>(() => s.Seal("x", "c"));
     }
 }
+
+public class UnlockThrottleTests
+{
+    [Fact]
+    public void Delay_starts_after_free_attempts_doubles_and_caps()
+    {
+        var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var t = new UnlockThrottle(() => now);
+        t.RegisterFailure(); t.RegisterFailure();
+        Assert.Equal(TimeSpan.Zero, t.Remaining);
+        t.RegisterFailure();
+        Assert.Equal(TimeSpan.FromSeconds(1), t.Remaining);
+        t.RegisterFailure();
+        Assert.Equal(TimeSpan.FromSeconds(2), t.Remaining);
+        for (int i = 0; i < 10; i++) t.RegisterFailure();
+        Assert.Equal(UnlockThrottle.MaxDelay, t.Remaining);
+        now += UnlockThrottle.MaxDelay;
+        Assert.Equal(TimeSpan.Zero, t.Remaining);
+        t.RegisterSuccess();
+        Assert.Equal(0, t.Failures);
+        t.RegisterFailure();
+        Assert.Equal(TimeSpan.Zero, t.Remaining);
+    }
+}

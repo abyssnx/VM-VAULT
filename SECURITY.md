@@ -8,8 +8,9 @@ VM Vault es un gestor de secretos local. Este documento describe qué protege, c
 |---|---|---|
 | Robo o copia del archivo de la bóveda o de una copia de seguridad | Sí | Todo el contenido cifrado con AES-256-GCM; clave derivada con Argon2id |
 | Ataque de diccionario offline contra la bóveda | Mitigado | Argon2id 64 MiB / 3 iteraciones / 4 hilos; la robustez final depende de la contraseña maestra |
+| Prueba de contraseñas en la pantalla de desbloqueo | Mitigado | Tras 3 fallos, espera progresiva (1, 2, 4… hasta 30 s) con el formulario deshabilitado. Es un freno de interfaz: se reinicia al reiniciar la aplicación y no protege frente a ataques offline, que dependen de Argon2id |
 | Manipulación del archivo (cambiar bytes, intercambiar registros, rebajar parámetros KDF) | Sí (detección) | GCM autenticado; AAD con tipo e id del registro; parámetros KDF ligados a la clave envuelta |
-| Acceso a la sesión desatendida | Mitigado | Bloqueo por inactividad, al bloquear Windows y manual; la ventana se oculta al bloquear |
+| Acceso a la sesión desatendida | Mitigado | Bloqueo por inactividad, al bloquear Windows y manual; al bloquear se oculta la ventana principal y se cierran el editor de credenciales, los diálogos y la búsqueda rápida |
 | Contraseñas olvidadas en el portapapeles | Mitigado | Borrado automático; excluidas del historial y la sincronización del portapapeles de Windows |
 | Secretos en logs, argumentos de procesos o archivos temporales | Sí | No hay logs de datos; las herramientas se lanzan con lista de argumentos y nunca con contraseñas |
 | Inyección de comandos vía nombres de VM o rutas | Sí | `UseShellExecute=false` + `ArgumentList`; validación de host para SSH/RDP |
