@@ -1,0 +1,206 @@
+﻿using VMVault.Core.Abstractions;
+using VMVault.Core.Model;
+using VMVault.Hypervisors;
+
+namespace VMVault.Tests;
+
+/// <summary>Records calls instead of running tools (mock tests, no hypervisor required).</summary>
+sealed class FakeRunner(Func<IReadOnlyList<string>, ProcessResult> handler) : IProcessRunner
+{
+    public List<IReadOnlyList<string>> Calls { get; } = new();
+    public Task<ProcessResult> RunAsync(string f, IReadOnlyList<string> args, TimeSpan t, CancellationToken ct = default) { Calls.Add(args); return Task.FromResult(handler(args)); }
+    public void Launch(string f, IReadOnlyList<string> args) => Calls.Add(args);
+}
+
+public class VirtualBoxParserTests
+{
+    const string Info = """
+        name="Lab \"DC\" 01"
+        ostype="Windows 2022 (64-bit)"
+        UUID="3a45fd5a-fdd8-46d0-9c12-abd7c0592136"
+        CfgFile="C:\\Users\\x\\VirtualBox VMs\\Lab DC\\Lab DC.vbox"
+        memory=4096
+        cpus=2
+        VMState="saved"
+        "SATA-0-0"="C:\\Users\\x\\VirtualBox VMs\\Lab DC\\disk 1.vdi"
+        "SATA-0-0-ImageUUID"="0000"
+        "IDE-1-0"="emptydrive"
+        nic1="bridged"
+        bridgeadapter1="Intel(R) Ethernet"
+        macaddress1="080027070D68"
+        nic2="intnet"
+        intnet2="ad-lab"
+        macaddress2="080027AABBCC"
+        nic3="none"
+        SnapshotName="Base"
+        SnapshotName-1="Promovido a DC"
+        CurrentSnapshotName="Promovido a DC"
+        """;
+
+    [Fact]
+    public void Parses_showvminfo()
+    {
+        var d = VirtualBoxProvider.ParseShowVmInfo(Info, "fallback");
+        Assert.Equal("Lab \"DC\" 01", d.Info.Name);
+        Assert.Equal(@"C:\Users\x\VirtualBox VMs\Lab DC\Lab DC.vbox", d.ConfigPath);
+        Assert.Equal(MachineState.Suspended, d.State);
+        Assert.Equal((2, 4096), (d.Info.Cpus!.Value, d.Info.MemoryMb!.Value));
+        var disk = Assert.Single(d.Info.Disks);
+        Assert.EndsWith("disk 1.vdi", disk.Path);
+        Assert.Equal(2, d.Info.Adapters.Count);
+        Assert.Equal("08:00:27:07:0D:68", d.Info.Adapters[0].Mac);
+        Assert.Equal("ad-lab", d.Info.Adapters[1].Network);
+        Assert.Equal(new[] { "Base", "Promovido a DC" }, d.Info.Snapshots);
+    }
+
+    [Fact]
+    public void Parses_vm_list_with_special_names()
+    {
+        var list = VirtualBoxProvider.ParseVmList("\"Kali {test} \" {11111111-2222-3333-4444-555555555555}\r\n\"x\" {aaaaaaaa-2222-3333-4444-555555555555}\n").ToList();
+        Assert.Equal(2, list.Count);
+        Assert.Equal("Kali {test} ", list[0].Name);
+    }
+
+    [Theory]
+    [InlineData("Name: /VirtualBox/GuestInfo/Net/0/V4/IP, value: 192.168.56.10, timestamp: 1, flags: ")]
+    [InlineData("/VirtualBox/GuestInfo/Net/0/V4/IP = '192.168.56.10' @ 2026-01-01T00:00:00Z")]
+    public void Parses_guest_ips(string line) => Assert.Equal(["192.168.56.10"], VirtualBoxProvider.ParseGuestIps(line));
+
+    [Fact]
+    public async Task Actions_use_argument_list_without_shell_injection()
+    {
+        var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+        var vb = new VirtualBoxProvider(runner, () => new HypervisorOptions { VBoxManagePath = typeof(object).Assembly.Location });
+        var evil = "x\" & calc.exe & \"";
+        await vb.ExecuteAsync(new Machine { Hypervisor = HypervisorKind.VirtualBox, ExternalId = evil }, MachineAction.ShutdownAcpi);
+        Assert.Equal(new[] { "controlvm", evil, "acpipowerbutton" }, runner.Calls.Single());
+    }
+}
+
+public class VmwareParserTests
+{
+    [Fact]
+    public void Parses_vmx()
+    {
+        using var dir = new TempDir();
+        var vmx = dir.File("Win 11.vmx");
+        File.WriteAllText(dir.File("Win 11.vmdk"), "descriptor");
+        var text = """
+            .encoding = "UTF-8"
+            displayName = "Win 11 |22lab|22"
+            guestOS = "windows11-64"
+            memsize = "8192"
+            numvcpus = "4"
+            uuid.bios = "56 4d 12 34 56 78 9a bc-de f0 12 34 56 78 9a bc"
+            nvme0:0.fileName = "Win 11.vmdk"
+            nvme0:0.present = "TRUE"
+            sata0:1.fileName = "C:\ISO\win.iso"
+            ethernet0.present = "TRUE"
+            ethernet0.connectionType = "custom"
+            ethernet0.vnet = "VMnet2"
+            ethernet0.generatedAddress = "00:0c:29:aa:bb:cc"
+            ethernet1.present = "FALSE"
+            """;
+        var d = VmwareProvider.FromVmx(vmx, text, running: true);
+        Assert.Equal("Win 11 \"lab\"", d.Info.Name);
+        Assert.Equal("564d123456789abcdef0123456789abc", d.ExternalId);
+        Assert.Equal(MachineState.Running, d.State);
+        Assert.Equal((4, 8192), (d.Info.Cpus!.Value, d.Info.MemoryMb!.Value));
+        var disk = Assert.Single(d.Info.Disks);
+        Assert.Equal(10, disk.SizeBytes);
+        var nic = Assert.Single(d.Info.Adapters);
+        Assert.Equal(("custom", "00:0C:29:AA:BB:CC", "VMnet2"), (nic.Mode, nic.Mac, nic.Network));
+    }
+
+    [Fact]
+    public void Parses_inventory_running_and_snapshots()
+    {
+        var inv = VmwareProvider.ParseInventory("vmlist1.config = \"D:\\VMs\\a b\\a b.vmx\"\nvmlist1.DisplayName = \"a\"\nvmlist2.config = \"\"\n").ToList();
+        Assert.Equal([@"D:\VMs\a b\a b.vmx"], inv);
+        Assert.Equal([@"D:\VMs\x.vmx"], VmwareProvider.ParseRunningList("Total running VMs: 1\r\nD:\\VMs\\x.vmx\r\n").ToList());
+        Assert.Equal(["Limpio", "Con AD"], VmwareProvider.ParseSnapshots("Total snapshots: 2\nLimpio\nCon AD\n"));
+    }
+
+    [Fact]
+    public async Task Missing_vmx_gives_clear_error()
+    {
+        var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+        var vm = new VmwareProvider(runner, () => new HypervisorOptions { VmrunPath = typeof(object).Assembly.Location });
+        var ex = await Assert.ThrowsAsync<HypervisorException>(() => vm.ExecuteAsync(new Machine { ConfigPath = @"Z:\no existe\x.vmx" }, MachineAction.Start));
+        Assert.Contains(".vmx", ex.Message);
+        Assert.Empty(runner.Calls);
+    }
+
+    [Fact]
+    public async Task Absent_hypervisor_is_reported_not_thrown()
+    {
+        var vm = new VmwareProvider(new FakeRunner(_ => throw new InvalidOperationException()), () => new HypervisorOptions { VmrunPath = @"Z:\nada\vmrun.exe" });
+        // Only valid when VMware isn't installed in the default paths; otherwise detection legitimately succeeds.
+        if (vm.ToolPath is null) Assert.False((await vm.DetectAsync()).Installed);
+    }
+}
+
+public class InventorySyncTests
+{
+    static DiscoveredMachine D(string id, string path, string name = "vm") => new()
+    {
+        Hypervisor = HypervisorKind.VirtualBox, ExternalId = id, ConfigPath = path, State = MachineState.Off, Info = new DetectedInfo { Name = name },
+    };
+
+    [Fact]
+    public void Keeps_user_data_and_marks_missing_without_deleting()
+    {
+        var m = new Machine { Hypervisor = HypervisorKind.VirtualBox, ExternalId = "a", ConfigPath = @"C:\a.vbox", Notes = "notas", Hostname = "dc01", Tags = ["ad"] };
+        var gone = new Machine { Hypervisor = HypervisorKind.VirtualBox, ExternalId = "z" };
+        var manual = new Machine { Hypervisor = HypervisorKind.Manual, DisplayName = "fÃ­sica" };
+        var stored = new List<Machine> { m, gone, manual };
+
+        var r = InventorySync.Merge(stored, HypervisorKind.VirtualBox, [D("a", @"C:\a.vbox", "nuevo nombre"), D("b", @"C:\b.vbox")], DateTime.UtcNow);
+
+        Assert.Equal((1, 1, 1), (r.Added, r.Updated, r.Missing));
+        Assert.Equal(4, stored.Count);
+        Assert.Equal(("notas", "dc01", "nuevo nombre"), (m.Notes, m.Hostname, m.Name));
+        Assert.Equal(MachineState.Missing, gone.State);
+        Assert.Equal(MachineState.Unknown, manual.State);
+    }
+
+    [Fact]
+    public void Moved_machine_matched_by_id_and_reregistered_by_path()
+    {
+        var moved = new Machine { Hypervisor = HypervisorKind.VirtualBox, ExternalId = "a", ConfigPath = @"C:\old\a.vbox", Notes = "n1" };
+        var rereg = new Machine { Hypervisor = HypervisorKind.VirtualBox, ExternalId = "old-uuid", ConfigPath = @"D:\b\b.vbox", Notes = "n2" };
+        var stored = new List<Machine> { moved, rereg };
+        InventorySync.Merge(stored, HypervisorKind.VirtualBox, [D("a", @"E:\new\a.vbox"), D("new-uuid", @"D:\b\b.vbox")], DateTime.UtcNow);
+        Assert.Equal(2, stored.Count);
+        Assert.Equal(@"E:\new\a.vbox", moved.ConfigPath);
+        Assert.Equal("new-uuid", rereg.ExternalId);
+    }
+
+    [Fact]
+    public void Clones_with_same_id_become_separate_records()
+    {
+        var orig = new Machine { Hypervisor = HypervisorKind.VMware, ExternalId = "same", ConfigPath = @"C:\a\a.vmx", Notes = "orig" };
+        var stored = new List<Machine> { orig };
+        var r = InventorySync.Merge(stored, HypervisorKind.VMware,
+            [D("same", @"C:\copy\a.vmx"), D("same", @"C:\a\a.vmx")], DateTime.UtcNow);
+        Assert.Equal(2, stored.Count);
+        Assert.Equal(@"C:\a\a.vmx", orig.ConfigPath);
+        Assert.Equal(1, r.Added);
+    }
+}
+
+/// <summary>Real-installation tests: read-only (detect + list). Skipped silently when VirtualBox is absent.</summary>
+public class VirtualBoxIntegrationTests
+{
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task Detects_and_lists_real_virtualbox_readonly()
+    {
+        var vb = new VirtualBoxProvider(new ProcessRunner(), () => new HypervisorOptions());
+        if (vb.ToolPath is null) return;
+        var status = await vb.DetectAsync();
+        Assert.True(status.Installed, status.Message);
+        var vms = await vb.ListMachinesAsync();
+        Assert.All(vms, v => Assert.False(string.IsNullOrEmpty(v.ExternalId)));
+    }
+}

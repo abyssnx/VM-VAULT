@@ -26,11 +26,18 @@ public static class InventorySync
             return m;
         }
 
-        foreach (var d in discovered)
+        // exact matches first, so a clone sharing the original's id cannot steal the original's record
+        var assigned = new Machine?[discovered.Count];
+        for (int i = 0; i < discovered.Count; i++)
+            assigned[i] = Take(x => Eq(x.ExternalId, discovered[i].ExternalId) && PathEq(x.ConfigPath, discovered[i].ConfigPath));
+        for (int i = 0; i < discovered.Count; i++)
+            assigned[i] ??= Take(x => Eq(x.ExternalId, discovered[i].ExternalId))
+                         ?? (discovered[i].ConfigPath is null ? null : Take(x => PathEq(x.ConfigPath, discovered[i].ConfigPath)));
+
+        for (int i = 0; i < discovered.Count; i++)
         {
-            var m = Take(x => Eq(x.ExternalId, d.ExternalId) && PathEq(x.ConfigPath, d.ConfigPath))
-                 ?? Take(x => Eq(x.ExternalId, d.ExternalId))
-                 ?? (d.ConfigPath is null ? null : Take(x => PathEq(x.ConfigPath, d.ConfigPath)));
+            var d = discovered[i];
+            var m = assigned[i];
             if (m is null)
             {
                 m = new Machine { Hypervisor = kind, CreatedUtc = nowUtc };
