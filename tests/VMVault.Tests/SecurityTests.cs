@@ -97,6 +97,7 @@ public class CryptoTests
     [Theory]
     [InlineData("password", StrengthLevel.VeryWeak)]
     [InlineData("P@ssw0rd123", StrengthLevel.VeryWeak)]
+    [InlineData("Debil123", StrengthLevel.Weak)]
     [InlineData("Tq7#vLm2$Xp9!Rz4wK", StrengthLevel.VeryStrong)]
     public void Strength_estimates(string pw, StrengthLevel expected) => Assert.Equal(expected, PasswordStrength.Evaluate(pw).Level);
 }

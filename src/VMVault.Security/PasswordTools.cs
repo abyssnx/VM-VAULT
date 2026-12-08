@@ -59,6 +59,7 @@ public static class PasswordStrength
         }
         if (lo) pool += 26; if (up) pool += 26; if (di) pool += 10; if (sy) pool += 33;
         double bits = Math.Min(pw.Length, distinct.Count * 2) * Math.Log2(pool);
+        if (pw.Length < 10) bits = Math.Min(bits, 35); // short passwords fall to offline attacks regardless of charset
         var s = pw.ToString();
         foreach (var w in Common)
             if (s.Contains(w, StringComparison.OrdinalIgnoreCase)) { bits = Math.Min(bits, 20); break; }
