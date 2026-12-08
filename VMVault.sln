@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{EE585A06-3326-4A95-941E-CE4E325B2583}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VMVault.App", "src\VMVault.App\VMVault.App.csproj", "{FE1243EA-B5BB-42BD-AD36-97CC4536ADB2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VMVault.Core", "src\VMVault.Core\VMVault.Core.csproj", "{78ADBE8E-8359-4488-AC82-A7D3E4E7B2EA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VMVault.Hypervisors", "src\VMVault.Hypervisors\VMVault.Hypervisors.csproj", "{25F73316-5077-461D-AAD9-C8CDFA704DD2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VMVault.Infrastructure", "src\VMVault.Infrastructure\VMVault.Infrastructure.csproj", "{A3FAD00D-E440-4271-83E2-3383C886FB6A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VMVault.Security", "src\VMVault.Security\VMVault.Security.csproj", "{C07057FF-27B1-4AD9-B865-26EF2FF023CF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{C95C9011-FB60-4855-9CB6-90BD77E4420C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VMVault.Tests", "tests\VMVault.Tests\VMVault.Tests.csproj", "{9EAF4C00-653B-4211-897B-7C276915E7BA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FE1243EA-B5BB-42BD-AD36-97CC4536ADB2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE1243EA-B5BB-42BD-AD36-97CC4536ADB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE1243EA-B5BB-42BD-AD36-97CC4536ADB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE1243EA-B5BB-42BD-AD36-97CC4536ADB2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78ADBE8E-8359-4488-AC82-A7D3E4E7B2EA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78ADBE8E-8359-4488-AC82-A7D3E4E7B2EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78ADBE8E-8359-4488-AC82-A7D3E4E7B2EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78ADBE8E-8359-4488-AC82-A7D3E4E7B2EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{25F73316-5077-461D-AAD9-C8CDFA704DD2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{25F73316-5077-461D-AAD9-C8CDFA704DD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{25F73316-5077-461D-AAD9-C8CDFA704DD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{25F73316-5077-461D-AAD9-C8CDFA704DD2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3FAD00D-E440-4271-83E2-3383C886FB6A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3FAD00D-E440-4271-83E2-3383C886FB6A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3FAD00D-E440-4271-83E2-3383C886FB6A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3FAD00D-E440-4271-83E2-3383C886FB6A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C07057FF-27B1-4AD9-B865-26EF2FF023CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C07057FF-27B1-4AD9-B865-26EF2FF023CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C07057FF-27B1-4AD9-B865-26EF2FF023CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C07057FF-27B1-4AD9-B865-26EF2FF023CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EAF4C00-653B-4211-897B-7C276915E7BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EAF4C00-653B-4211-897B-7C276915E7BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EAF4C00-653B-4211-897B-7C276915E7BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9EAF4C00-653B-4211-897B-7C276915E7BA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FE1243EA-B5BB-42BD-AD36-97CC4536ADB2} = {EE585A06-3326-4A95-941E-CE4E325B2583}
+		{78ADBE8E-8359-4488-AC82-A7D3E4E7B2EA} = {EE585A06-3326-4A95-941E-CE4E325B2583}
+		{25F73316-5077-461D-AAD9-C8CDFA704DD2} = {EE585A06-3326-4A95-941E-CE4E325B2583}
+		{A3FAD00D-E440-4271-83E2-3383C886FB6A} = {EE585A06-3326-4A95-941E-CE4E325B2583}
+		{C07057FF-27B1-4AD9-B865-26EF2FF023CF} = {EE585A06-3326-4A95-941E-CE4E325B2583}
+		{9EAF4C00-653B-4211-897B-7C276915E7BA} = {C95C9011-FB60-4855-9CB6-90BD77E4420C}
+	EndGlobalSection
+EndGlobal
