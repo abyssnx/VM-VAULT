@@ -5,7 +5,7 @@ using VMVault.Core.Model;
 namespace VMVault.Hypervisors;
 
 /// <summary>Oracle VirtualBox through VBoxManage (official CLI).</summary>
-public sealed partial class VirtualBoxProvider(IProcessRunner runner, Func<HypervisorOptions> options) : IHypervisorProvider
+public sealed partial class VirtualBoxProvider(IProcessRunner runner, Func<HypervisorOptions> options) : IHypervisorProvider, ISnapshotSupport
 {
     static readonly TimeSpan Quick = TimeSpan.FromSeconds(20), Slow = TimeSpan.FromSeconds(60);
 
@@ -88,6 +88,20 @@ public sealed partial class VirtualBoxProvider(IProcessRunner runner, Func<Hyper
             return;
         }
         await Run(tool, args, Slow, ct);
+    }
+
+    public async Task TakeSnapshotAsync(Machine machine, string name, CancellationToken ct = default)
+    {
+        var tool = ToolPath ?? throw new HypervisorException("VirtualBox no está instalado.");
+        var id = machine.ExternalId ?? throw new HypervisorException("La máquina no tiene identificador de VirtualBox.");
+        await Run(tool, ["snapshot", id, "take", ISnapshotSupport.ValidName(name)], Slow, ct);
+    }
+
+    public async Task RestoreSnapshotAsync(Machine machine, string name, CancellationToken ct = default)
+    {
+        var tool = ToolPath ?? throw new HypervisorException("VirtualBox no está instalado.");
+        var id = machine.ExternalId ?? throw new HypervisorException("La máquina no tiene identificador de VirtualBox.");
+        await Run(tool, ["snapshot", id, "restore", ISnapshotSupport.ValidName(name)], Slow, ct);
     }
 
     async Task<string> Run(string tool, string[] args, TimeSpan timeout, CancellationToken ct)

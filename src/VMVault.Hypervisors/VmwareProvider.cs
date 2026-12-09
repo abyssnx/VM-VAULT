@@ -10,7 +10,7 @@ namespace VMVault.Hypervisors;
 /// VMs are found in Workstation's inventory (inventory.vmls), the running list and user-configured folders.
 /// Encrypted VMs need a password for vmrun (-vp); not supported on purpose (no secrets on command lines).
 /// </summary>
-public sealed partial class VmwareProvider(IProcessRunner runner, Func<HypervisorOptions> options) : IHypervisorProvider
+public sealed partial class VmwareProvider(IProcessRunner runner, Func<HypervisorOptions> options) : IHypervisorProvider, ISnapshotSupport
 {
     static readonly TimeSpan Quick = TimeSpan.FromSeconds(20), Slow = TimeSpan.FromSeconds(120);
     const int MaxScanDepth = 4;
@@ -107,6 +107,23 @@ public sealed partial class VmwareProvider(IProcessRunner runner, Func<Hyperviso
         var r = await runner.RunAsync(tool, args, Slow, ct);
         if (r.TimedOut) throw new HypervisorException("vmrun no respondió a tiempo.");
         // vmrun prints errors on stdout ("Error: ...")
+        if (r.ExitCode != 0) throw new HypervisorException((r.StdOut + r.StdErr).Trim() is { Length: > 0 } m ? m : $"vmrun terminó con código {r.ExitCode}.");
+    }
+
+    public Task TakeSnapshotAsync(Machine machine, string name, CancellationToken ct = default) =>
+        Vmrun(machine, ["snapshot", ISnapshotSupport.ValidName(name)], ct);
+
+    public Task RestoreSnapshotAsync(Machine machine, string name, CancellationToken ct = default) =>
+        Vmrun(machine, ["revertToSnapshot", ISnapshotSupport.ValidName(name)], ct);
+
+    /// <summary>vmrun -T ws &lt;command&gt; &lt;vmx&gt; &lt;args…&gt;</summary>
+    async Task Vmrun(Machine machine, string[] commandAndArgs, CancellationToken ct)
+    {
+        var tool = ToolPath ?? throw new HypervisorException("VMware Workstation no está instalado.");
+        var path = machine.ConfigPath ?? throw new HypervisorException("La máquina no tiene ruta .vmx.");
+        if (!File.Exists(path)) throw new HypervisorException("No se encuentra el archivo .vmx. ¿Se ha movido la máquina?");
+        var r = await runner.RunAsync(tool, ["-T", "ws", commandAndArgs[0], path, .. commandAndArgs[1..]], Slow, ct);
+        if (r.TimedOut) throw new HypervisorException("vmrun no respondió a tiempo.");
         if (r.ExitCode != 0) throw new HypervisorException((r.StdOut + r.StdErr).Trim() is { Length: > 0 } m ? m : $"vmrun terminó con código {r.ExitCode}.");
     }
 

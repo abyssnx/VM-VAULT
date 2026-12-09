@@ -300,3 +300,50 @@ public class WslDockerTests
         Assert.Empty(runner.Calls);
     }
 }
+
+public class SnapshotTests
+{
+    static readonly string AnyFile = typeof(object).Assembly.Location;
+
+    [Fact]
+    public async Task VirtualBoxSnapshotArguments()
+    {
+        var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+        var vb = new VirtualBoxProvider(runner, () => new HypervisorOptions { VBoxManagePath = AnyFile });
+        var m = new Machine { Hypervisor = HypervisorKind.VirtualBox, ExternalId = "3a45fd5a-fdd8-46d0-9c12-abd7c0592136" };
+        await vb.TakeSnapshotAsync(m, "  antes del exploit ; rm -rf / ");
+        await vb.RestoreSnapshotAsync(m, "base");
+        Assert.Equal(["snapshot", m.ExternalId, "take", "antes del exploit ; rm -rf /"], runner.Calls[0]);
+        Assert.Equal(["snapshot", m.ExternalId, "restore", "base"], runner.Calls[1]);
+    }
+
+    [Fact]
+    public async Task VmwareSnapshotArguments()
+    {
+        var vmx = Path.Combine(Path.GetTempPath(), $"vmvault-test-{Guid.NewGuid():N}.vmx");
+        File.WriteAllText(vmx, "displayName = \"t\"");
+        try
+        {
+            var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+            var vm = new VmwareProvider(runner, () => new HypervisorOptions { VmrunPath = AnyFile });
+            var m = new Machine { Hypervisor = HypervisorKind.VMware, ConfigPath = vmx };
+            await vm.RestoreSnapshotAsync(m, "limpio");
+            Assert.Equal(["-T", "ws", "revertToSnapshot", vmx, "limpio"], runner.Calls[0]);
+        }
+        finally { File.Delete(vmx); }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("--delete")]
+    [InlineData("a\nb")]
+    public async Task RejectsBadSnapshotNames(string name)
+    {
+        var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+        var vb = new VirtualBoxProvider(runner, () => new HypervisorOptions { VBoxManagePath = AnyFile });
+        var m = new Machine { Hypervisor = HypervisorKind.VirtualBox, ExternalId = "3a45fd5a-fdd8-46d0-9c12-abd7c0592136" };
+        await Assert.ThrowsAsync<HypervisorException>(() => vb.TakeSnapshotAsync(m, name));
+        Assert.Empty(runner.Calls);
+    }
+}

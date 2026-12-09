@@ -546,15 +546,24 @@
                 </TabItem>
                 <TabItem Header="Snapshots">
                     <StackPanel Margin="0,12,0,0">
-                        <TextBlock Style="{StaticResource Muted}" Text="Snapshots informados por el hipervisor (solo lectura; VM Vault no crea ni elimina snapshots)."/>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Crear snapshot…" Command="{Binding TakeSnapshotCommand}" VerticalAlignment="Top"
+                                    Visibility="{Binding CanSnapshot, Converter={StaticResource VisibleIf}}"/>
+                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0"
+                                       Text="Snapshots informados por el hipervisor. Restaurar pide confirmación y requiere la máquina apagada o suspendida. VM Vault no elimina snapshots."/>
+                        </DockPanel>
                         <TextBlock Margin="0,8"><Run Text="Actual: "/><Run Text="{Binding CurrentSnapshot, Mode=OneWay, TargetNullValue='—'}" FontWeight="SemiBold"/></TextBlock>
+                        <TextBlock Style="{StaticResource Muted}" Text="Esta máquina no tiene snapshots." Visibility="{Binding Snapshots, Converter={StaticResource VisibleIf}, ConverterParameter=not}"/>
                         <ItemsControl ItemsSource="{Binding Snapshots}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Margin="0,3">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE722;" Margin="0,0,8,0" Foreground="{DynamicResource MutedBrush}"/>
-                                        <TextBlock Text="{Binding}"/>
-                                    </StackPanel>
+                                    <DockPanel Margin="0,3">
+                                        <Button DockPanel.Dock="Right" Content="Restaurar…" Padding="10,3" AutomationProperties.Name="{Binding StringFormat=Restaurar {0}}"
+                                                Command="{Binding DataContext.RestoreSnapshotCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                Visibility="{Binding DataContext.CanSnapshot, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource VisibleIf}}"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE722;" Margin="0,0,8,0" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                    </DockPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

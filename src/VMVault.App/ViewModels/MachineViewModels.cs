@@ -193,6 +193,38 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     public IEnumerable<NetworkAdapterInfo> Adapters => M.Detected.Adapters;
     public IEnumerable<string> Snapshots => M.Detected.Snapshots;
     public string? CurrentSnapshot => M.Detected.CurrentSnapshot;
+    public bool CanSnapshot => _main.Inventory.For(M.Hypervisor) is ISnapshotSupport && !IsMissing;
+
+    [RelayCommand]
+    async Task TakeSnapshot()
+    {
+        if (_main.Inventory.For(M.Hypervisor) is not ISnapshotSupport s) return;
+        var name = InputDialog.Ask("Crear snapshot", "Nombre del snapshot:", $"VM Vault {DateTime.Now:yyyy-MM-dd HH.mm}");
+        if (string.IsNullOrWhiteSpace(name)) return;
+        await SnapshotAction(() => s.TakeSnapshotAsync(M, name), $"Creando snapshot «{name.Trim()}»…", $"Snapshot «{name.Trim()}» creado.");
+    }
+
+    [RelayCommand]
+    async Task RestoreSnapshot(string name)
+    {
+        if (_main.Inventory.For(M.Hypervisor) is not ISnapshotSupport s) return;
+        if (M.State is MachineState.Running or MachineState.Paused)
+        {
+            _main.Notify("Apaga o suspende la máquina antes de restaurar un snapshot.");
+            return;
+        }
+        if (System.Windows.MessageBox.Show($"¿Restaurar «{M.Name}» al snapshot «{name}»?\n\nSe perderá el estado actual de la máquina que no esté en un snapshot. Esta acción no se puede deshacer.",
+                "Restaurar snapshot", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning, System.Windows.MessageBoxResult.No) != System.Windows.MessageBoxResult.Yes) return;
+        await SnapshotAction(() => s.RestoreSnapshotAsync(M, name), $"Restaurando «{name}»…", $"Máquina restaurada al snapshot «{name}».");
+    }
+
+    async Task SnapshotAction(Func<Task> action, string busy, string done)
+    {
+        _main.Notify(busy);
+        try { await action(); _main.Notify(done); }
+        catch (HypervisorException ex) { _main.Notify($"No se pudo completar: {ex.Message}"); }
+        await RefreshDetails();
+    }
     public string ConfigPath => M.ConfigPath ?? "—";
     public string ExternalId => M.ExternalId ?? "—";
     public string Created => M.CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
@@ -216,7 +248,7 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
         LoadCredentials();
         Row.Changed();
         foreach (var p in new[] { nameof(Title), nameof(StateText), nameof(DetectedIps), nameof(Cpu), nameof(Memory), nameof(Disks), nameof(Adapters),
-                     nameof(Snapshots), nameof(CurrentSnapshot), nameof(ConfigPath), nameof(LastSeen), nameof(Refreshed), nameof(IsMissing), nameof(TargetHost), nameof(Subtitle), nameof(DetectedOs) })
+                     nameof(Snapshots), nameof(CurrentSnapshot), nameof(CanSnapshot), nameof(ConfigPath), nameof(LastSeen), nameof(Refreshed), nameof(IsMissing), nameof(TargetHost), nameof(Subtitle), nameof(DetectedOs) })
             OnPropertyChanged(p);
         Dirty = false;
     }

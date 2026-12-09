@@ -29,6 +29,23 @@ public interface IHypervisorProvider
     Task ExecuteAsync(Machine machine, MachineAction action, CancellationToken ct = default);
 }
 
+/// <summary>Optional: providers that can take and restore snapshots through their official tool.</summary>
+public interface ISnapshotSupport
+{
+    Task TakeSnapshotAsync(Machine machine, string name, CancellationToken ct = default);
+    /// <summary>Discards the machine's current state. Callers must confirm with the user and require the VM to be off or suspended.</summary>
+    Task RestoreSnapshotAsync(Machine machine, string name, CancellationToken ct = default);
+
+    /// <summary>Snapshot names are passed as separate arguments; this only rejects what a CLI could read as an option.</summary>
+    static string ValidName(string name)
+    {
+        var n = name.Trim();
+        if (n.Length is 0 or > 100 || n.StartsWith('-') || n.Any(char.IsControl))
+            throw new HypervisorException("Nombre de snapshot no válido (1–100 caracteres, sin empezar por «-»).");
+        return n;
+    }
+}
+
 public sealed record ProcessResult(int ExitCode, string StdOut, string StdErr, bool TimedOut);
 
 /// <summary>Runs external tools without a shell. Arguments are passed as a list (no string concatenation).</summary>
