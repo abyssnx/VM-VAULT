@@ -1,51 +1,58 @@
-// Renders the logo defined in src/VMVault.App/Themes/Brand.xaml (single source of truth)
+// Renders the logo defined in src/VMVault.App/Themes/Brand.axaml (single source of truth)
 // to PNG sizes and a multi-resolution ICO (PNG-compressed entries, Vista+ format).
+// Runs headless with Skia, so it works on Windows, Linux and macOS.
 // Usage: dotnet run --project tools/IconGen -- <repoRoot>
-using System.IO;
-using System.Windows;
-using System.Windows.Markup;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Markup.Xaml;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 
 var root = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
-var brand = Path.Combine(root, "src", "VMVault.App", "Themes", "Brand.xaml");
+var brand = Path.Combine(root, "src", "VMVault.App", "Themes", "Brand.axaml");
 var outDir = Path.Combine(root, "src", "VMVault.App", "Assets");
 Directory.CreateDirectory(outDir);
 
-var thread = new Thread(() =>
+AppBuilder.Configure<Application>()
+    .UseSkia()
+    .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+    .SetupWithoutStarting();
+
+// Brand.axaml also holds converters and resources of the app assembly: load only the Logo element.
+var xaml = File.ReadAllText(brand);
+int start = xaml.IndexOf("<DrawingImage x:Key=\"Logo\"", StringComparison.Ordinal);
+int end = xaml.IndexOf("</DrawingImage>", start, StringComparison.Ordinal) + "</DrawingImage>".Length;
+if (start < 0 || end < start) throw new InvalidOperationException("No se encuentra el recurso Logo en Brand.axaml");
+var logoXaml = "<ResourceDictionary xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">"
+               + xaml[start..end] + "</ResourceDictionary>";
+var dict = (ResourceDictionary)AvaloniaRuntimeXamlLoader.Load(logoXaml);
+var logo = (DrawingImage)dict["Logo"]!;
+
+int[] sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
+var pngs = new List<byte[]>();
+foreach (var size in sizes)
 {
-    var dict = (ResourceDictionary)XamlReader.Parse(File.ReadAllText(brand));
-    var logo = (DrawingImage)dict["Logo"];
-    int[] sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
-    var pngs = new List<byte[]>();
-    foreach (var size in sizes)
-    {
-        var png = Render(logo, size);
-        pngs.Add(png);
-        if (size is 32 or 64 or 128 or 256) File.WriteAllBytes(Path.Combine(outDir, $"vmvault-{size}.png"), png);
-    }
-    WriteIco(Path.Combine(outDir, "vmvault.ico"), sizes, pngs);
-    Console.WriteLine($"Iconos generados en {outDir}");
-});
-thread.SetApartmentState(ApartmentState.STA);
-thread.Start();
-thread.Join();
+    var png = Render(logo, size);
+    pngs.Add(png);
+    if (size is 32 or 64 or 128 or 256) File.WriteAllBytes(Path.Combine(outDir, $"vmvault-{size}.png"), png);
+}
+WriteIco(Path.Combine(outDir, "vmvault.ico"), sizes, pngs);
+Console.WriteLine($"Iconos generados en {outDir}");
 
 static byte[] Render(DrawingImage img, int size)
 {
-    var visual = new DrawingVisual();
-    using (var dc = visual.RenderOpen())
+    using var bmp = new RenderTargetBitmap(new PixelSize(size, size), new Vector(96, 96));
+    using (var ctx = bmp.CreateDrawingContext())
     {
         // small sizes: use the full canvas; larger sizes keep a 1/32 margin
         double pad = size <= 24 ? 0 : size / 32.0;
-        dc.DrawImage(img, new Rect(pad, pad, size - 2 * pad, size - 2 * pad));
+        ctx.DrawImage(img, new Rect(img.Size), new Rect(pad, pad, size - 2 * pad, size - 2 * pad));
     }
-    var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-    bmp.Render(visual);
-    var enc = new PngBitmapEncoder();
-    enc.Frames.Add(BitmapFrame.Create(bmp));
     using var ms = new MemoryStream();
-    enc.Save(ms);
+#pragma warning disable CS0618 // PNG has no encoder options to set
+    bmp.Save(ms);
+#pragma warning restore CS0618
     return ms.ToArray();
 }
 

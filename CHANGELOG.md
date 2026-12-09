@@ -2,6 +2,28 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.7.0] - 2026-12-09
+
+Fase 1 del soporte multiplataforma: la interfaz pasa de WPF a Avalonia UI. Windows conserva las mismas funciones; el formato de la bóveda no cambia (esquema y cabecera iguales, las bóvedas existentes se abren sin migración).
+
+### Cambiado
+- **Interfaz en Avalonia UI 12** (MIT) en lugar de WPF. Mismas páginas, diálogos, atajos, temas, colores de acento, densidad y tamaño. Iconos Fluent (FluentIcons.Avalonia) en lugar de Segoe MDL2.
+- **Nuevo proyecto `VMVault.Presentation`** (net10.0, sin dependencias de interfaz): servicios y view models separados de las vistas. Las funciones propias de cada sistema (portapapeles, inactividad, bloqueo de sesión, arranque automático, conexiones, diálogos) van detrás de interfaces con una implementación para Windows y otra genérica.
+- Todos los proyectos salvo la aplicación pasan de `net10.0-windows` a `net10.0`; las pruebas se ejecutan también en Linux.
+- La contraseña maestra y las contraseñas de los diálogos se entregan a los servicios como `char[]` que se ponen a cero tras usarlos (antes `SecureString`, que no existe en Avalonia).
+- `tools/IconGen` renderiza el logotipo de `Themes/Brand.axaml` con Avalonia sin ventana (funciona en Windows, Linux y macOS).
+- Mensajes al copiar: «Contraseña en el portapapeles. Se borrará en N s.».
+
+### Añadido
+- La aplicación arranca en **Linux** (verificado en X11/Xvfb): bóveda, inventario manual, credenciales, portapapeles con borrado automático, búsqueda rápida, bloqueo, copias y configuración. Hyper-V y WSL solo se registran en Windows; VirtualBox, VMware y Docker se registran, pero la localización de sus herramientas en Linux (`VBoxManage`, `vmrun`, `docker`) llega en la fase 2, así que de momento aparecen como no detectados.
+- Carpeta de datos con permisos `0700` en Linux y macOS.
+- CI: trabajo de Linux (pruebas y publicación `linux-x64`) y telemetría de Avalonia y de la CLI de .NET desactivadas.
+- `tools/ui-run.sh` para probar la interfaz en modo portable en Linux.
+- 20 pruebas nuevas: portapapeles (borrado, respeto de una copia posterior, limpieza al bloquear), validación de destinos SSH/web y rutas con espacios, permisos de la carpeta de datos.
+
+### Corregido
+- La instancia única no funcionaba fuera de Windows (los mutex con nombre de .NET no se comparten entre procesos allí): ahora usa un archivo de bloqueo por usuario.
+
 ## [0.6.0] - 2026-12-09
 
 ### Añadido

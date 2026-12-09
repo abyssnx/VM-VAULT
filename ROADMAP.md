@@ -1,6 +1,11 @@
 # Roadmap
 
 ## Hecho
+- **0.7.0**: fase 1 multiplataforma: interfaz en Avalonia, lógica separada en `VMVault.Presentation`, arranque en Linux.
+
+## Multiplataforma
+- **Fase 2 · Linux**: módulo KVM/libvirt (`virsh`), rutas de VBoxManage/vmrun en Linux, desbloqueo opcional con libsecret, bloqueo al bloquear la sesión e inactividad del sistema (D-Bus/logind), autoarranque XDG, SSH en el terminal y RDP con xfreerdp/Remmina, paquetes AppImage y .deb, CI de Linux con artefactos.
+- **Fase 3 · macOS**: CI y paquete sin pruebas reales hasta disponer de un equipo.
 - **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
 - **0.6.0**: informe de salud, snapshots (crear/restaurar) y plantillas de laboratorio.
 - **0.5.0**: módulos WSL y Docker; apartados de hipervisores no instalados ocultos.
@@ -38,6 +43,7 @@
 | Restaurar una copia y cambiar la contraseña maestra desde la interfaz | Script de UI Automation en modo portable |
 | Tema claro completo, escalado al 125/150/200 % y varios monitores | Capturas en cada configuración |
 | Windows 10 22H2 | VM de prueba |
+| **Interfaz Avalonia en Windows (0.7.0)**: portapapeles Win32, Win+L, bandeja, autoarranque, UI Automation, instalador | Prueba manual guiada + `tools/ui-smoke.ps1` |
 | Ventana de bandeja, minimizar, instancia única y arranque con Windows | Prueba manual guiada |
 | Rendimiento con 500 máquinas y 2.000 credenciales | Bóveda generada por prueba |
 

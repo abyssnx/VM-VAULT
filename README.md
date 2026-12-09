@@ -1,6 +1,6 @@
 # VM Vault
 
-Aplicación de escritorio para Windows 10/11 que centraliza el inventario, la documentación y las credenciales de las máquinas virtuales de laboratorio (VMware Workstation, Oracle VirtualBox y Microsoft Hyper-V). Funciona 100 % en local: sin nube, sin telemetría y sin cuentas.
+Aplicación de escritorio para Windows 10/11 (y, en desarrollo, Linux) que centraliza el inventario, la documentación y las credenciales de las máquinas virtuales de laboratorio (VMware Workstation, Oracle VirtualBox y Microsoft Hyper-V). Funciona 100 % en local: sin nube, sin telemetría y sin cuentas.
 
 ## Funcionalidades
 
@@ -20,6 +20,16 @@ Aplicación de escritorio para Windows 10/11 que centraliza el inventario, la do
 - **Interfaz personalizable**: asistente en el primer inicio con estilos de partida; tema, color de acento, densidad, tamaño, página inicial, vista de máquinas y secciones de la barra lateral.
 - Tema oscuro y claro, icono en el área de notificación, arranque con Windows opcional, instancia única.
 - Instalador por usuario (sin administrador) y versión portable.
+
+## Linux (en desarrollo)
+
+Desde 0.7.0 la interfaz usa Avalonia y arranca en Linux. Todavía no hay paquetes ni algunas integraciones (ver [ROADMAP.md](ROADMAP.md)). Para probarla con datos de prueba:
+
+```bash
+tools/ui-run.sh --clean     # compila en .run/ en modo portable y la abre
+```
+
+Los datos van a `~/.local/share/VMVault` (o a `Data/` en modo portable), con permisos `0700`.
 
 ## Instalación
 
@@ -56,7 +66,7 @@ Actualizar o desinstalar **nunca** borra la bóveda.
 
 ## Compilación
 
-Requisitos: .NET 10 SDK e Inno Setup 6.
+Requisitos: .NET 10 SDK e Inno Setup 6 (solo para el instalador de Windows).
 
 ```powershell
 .\build.ps1

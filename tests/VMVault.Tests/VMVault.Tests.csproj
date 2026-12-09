@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
@@ -33,6 +33,7 @@
     <ProjectReference Include="..\..\src\VMVault.Security\VMVault.Security.csproj" />
     <ProjectReference Include="..\..\src\VMVault.Infrastructure\VMVault.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\VMVault.Hypervisors\VMVault.Hypervisors.csproj" />
+    <ProjectReference Include="..\..\src\VMVault.Presentation\VMVault.Presentation.csproj" />
   </ItemGroup>
 
 </Project>

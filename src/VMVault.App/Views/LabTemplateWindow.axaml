@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ic="using:FluentIcons.Avalonia"
+        x:Class="VMVault.App.Views.LabTemplateWindow"
+        Title="Crear laboratorio desde plantilla" Width="720" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="28,22">
+        <TextBlock Text="Crear laboratorio" Classes="h1"/>
+        <TextBlock Classes="muted" Margin="0,2,0,14"
+                   Text="Crea de golpe las fichas de un laboratorio, con sus cuentas habituales sin contraseña. Después rellenas contraseñas e IP en cada ficha."/>
+        <ListBox x:Name="List" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Plantillas"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="2,4" AutomationProperties.Name="{Binding Title}">
+                        <StackPanel Orientation="Horizontal">
+                            <ic:SymbolIcon Symbol="{Binding Glyph, Converter={StaticResource Glyph}}" Classes="accent" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}" Classes="muted small" Margin="0,4,0,0"/>
+                        <TextBlock Classes="muted small" Margin="0,4,0,0">
+                            <Run Text="{Binding Nodes.Length, Mode=OneWay}"/><Run Text=" máquinas · categoría «"/><Run Text="{Binding Category, Mode=OneWay}"/><Run Text="»"/>
+                        </TextBlock>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Margin="0,8,0,0" ColumnDefinitions="*,12,*">
+            <StackPanel>
+                <TextBlock Text="Nombre del laboratorio (prefijo de las fichas)" Classes="label"/>
+                <TextBox x:Name="LabName" Text="LAB1" AutomationProperties.Name="Nombre del laboratorio"/>
+            </StackPanel>
+            <StackPanel x:Name="DomainPanel" Grid.Column="2" IsVisible="False">
+                <TextBlock Text="Dominio" Classes="label"/>
+                <TextBox x:Name="Domain" Text="lab.local" AutomationProperties.Name="Dominio"/>
+            </StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button x:Name="CancelButton" Content="Cancelar" IsCancel="True" Margin="0,0,8,0"/>
+            <Button x:Name="CreateButton" Content="Crear fichas" Classes="accent" IsDefault="True" IsEnabled="False" MinWidth="120"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

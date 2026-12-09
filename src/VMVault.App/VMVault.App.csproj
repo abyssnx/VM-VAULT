@@ -1,40 +1,38 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Avalonia front end (Windows, Linux, macOS). Logic lives in VMVault.Presentation; this project holds views and OS integration. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF>
-    <!-- NotifyIcon (tray) comes from WinForms; its global usings are removed to avoid clashes with WPF types -->
-    <UseWindowsForms>true</UseWindowsForms>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>VMVault</AssemblyName>
     <RootNamespace>VMVault.App</RootNamespace>
     <ApplicationIcon>Assets\vmvault.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>es-ES</NeutralLanguage>
-    <!-- WPF0001: Fluent ThemeMode is marked experimental in .NET 10 -->
-    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
+    <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\*.png" />
-    <Content Include="Assets\vmvault.ico" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\VMVault.Presentation\VMVault.Presentation.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\VMVault.Core\VMVault.Core.csproj" />
-    <ProjectReference Include="..\VMVault.Security\VMVault.Security.csproj" />
-    <ProjectReference Include="..\VMVault.Infrastructure\VMVault.Infrastructure.csproj" />
-    <ProjectReference Include="..\VMVault.Hypervisors\VMVault.Hypervisors.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="FluentIcons.Avalonia" Version="2.1.345" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Win32.SystemEvents" Version="11.0.1" />
+    <!-- Build-time usage statistics of Avalonia: not wanted (the project promises no telemetry). -->
+    <PackageReference Include="Avalonia.BuildServices" Version="12.0.0" ExcludeAssets="all" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

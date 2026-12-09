@@ -1,8 +1,10 @@
 # Estado del proyecto
 
-Actualizado: 2026-12-09 · versión 0.6.0
+Actualizado: 2026-12-09 · versión 0.7.0
 
 ## Verificado
+- 0.7.0 (interfaz Avalonia): `dotnet test` en Linux, 74 pruebas superadas. Compilación sin avisos y publicación `win-x64` y `linux-x64` correctas. Interfaz probada **en Linux** (Xvfb, modo portable, bóveda de prueba): crear la bóveda, asistente de primer inicio, Inicio, alta de máquina manual y credencial, copia de contraseña (comprobada con `xclip`), borrado a los 20 s, respeto de una copia posterior, mostrar contraseña, Ctrl+K, Ctrl+L (limpia el portapapeles y oculta la ventana), contraseña incorrecta, Configuración, Copias, tema claro e instancia única.
+  **No verificado en Windows**: la versión Avalonia compila para Windows pero no se ha ejecutado allí (portapapeles Win32 con exclusión del historial, bloqueo al bloquear Windows, bandeja, arranque con Windows, instalador). Hay que probarlo antes de publicar 0.7.0.
 - `dotnet test`: 37 pruebas superadas (espera progresiva de desbloqueo, compatibilidad con bóvedas de esquema v1 y rechazo de esquemas futuros, cifrado, vector RFC 9106, contraseña incorrecta, manipulación e intercambio de registros, rebaja de parámetros KDF, cambio de contraseña maestra, copia y verificación, bóveda bloqueada, rutas con espacios, inyección de argumentos, parsers de VBoxManage/VMX/vmrun, sincronización con máquinas movidas, clones y desaparecidas, CSV).
 - Integración real de solo lectura con VirtualBox 7.2.4 (detección y listado).
 - Detección real de VMware Workstation 17.6.4 (sin máquinas registradas en el equipo de pruebas).
@@ -24,6 +26,8 @@ Actualizado: 2026-12-09 · versión 0.6.0
 - Escalado DPI en monitores mixtos.
 
 ## Limitaciones conocidas
+- Linux (fase 1): sin bloqueo al bloquear la sesión, la inactividad solo cuenta la actividad en las ventanas de VM Vault, el portapapeles no se excluye de los gestores de historial y SSH/RDP no se abren desde la aplicación (los botones se ocultan). Sin paquetes de instalación todavía. Son la fase 2.
+- macOS: compila pero no se ha probado.
 - Ejecutables sin firma digital.
 - Notas Markdown sin vista previa renderizada.
 - Mostrar o copiar una contraseña crea una cadena en memoria gestionada que no puede ponerse a cero (ver SECURITY.md).

@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VMVault.App.Views.UnlockWindow"
+        Title="VM Vault" Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen" Icon="/Assets/vmvault-256.png">
+    <StackPanel Margin="36,28,36,32">
+        <Image Source="{StaticResource Logo}" Width="72" Height="72" HorizontalAlignment="Center"/>
+        <TextBlock Text="VM Vault" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,2"/>
+        <TextBlock x:Name="Subtitle" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center"/>
+
+        <TextBlock Text="Contraseña maestra" Classes="label" Margin="0,22,0,4"/>
+        <TextBox x:Name="Password" PasswordChar="•" Classes="revealPasswordButton" AutomationProperties.Name="Contraseña maestra"/>
+
+        <StackPanel x:Name="CreatePanel" IsVisible="False">
+            <TextBlock Text="Repite la contraseña" Classes="label" Margin="0,10,0,4"/>
+            <TextBox x:Name="Confirm" PasswordChar="•" AutomationProperties.Name="Repetir contraseña maestra"/>
+            <ProgressBar x:Name="Strength" Height="4" MinHeight="4" Margin="0,10,0,2" Maximum="4"/>
+            <TextBlock x:Name="StrengthText" Classes="muted small"/>
+            <Border Classes="card" Margin="0,12,0,0" Padding="12">
+                <TextBlock Classes="muted small"
+                           Text="La contraseña maestra no se puede recuperar. Si la olvidas, los datos de la bóveda serán irrecuperables. Usa al menos 12 caracteres o una frase de contraseña."/>
+            </Border>
+        </StackPanel>
+
+        <TextBlock x:Name="Error" Classes="danger" Margin="0,10,0,0" TextWrapping="Wrap" IsVisible="False"/>
+        <Button x:Name="Go" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,18,0,0" Padding="0,9" IsDefault="True"/>
+        <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="3" MinHeight="3" Margin="0,8,0,0" Opacity="0"/>
+    </StackPanel>
+</Window>

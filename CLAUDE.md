@@ -9,8 +9,9 @@ Guía para sesiones de Claude en este repositorio. Las instrucciones completas d
 ## Comandos
 - Pruebas: `dotnet test`
 - Build completo (instalador + portable): `.\build.ps1`
-- Probar la interfaz sin tocar los datos reales: `.\tools\ui-run.ps1` (modo portable en `.run\`) y `. .\tools\ui-smoke.ps1` para UI Automation.
-- Regenerar iconos tras cambiar el logo en `Themes/Brand.xaml`: `dotnet run --project tools/IconGen -- .`
+- Probar la interfaz sin tocar los datos reales: `.\tools\ui-run.ps1` (Windows) o `tools/ui-run.sh` (Linux), modo portable en `.run/`; `. .\tools\ui-smoke.ps1` para UI Automation en Windows.
+- Regenerar iconos tras cambiar el logo en `Themes/Brand.axaml`: `dotnet run --project tools/IconGen -- .`
+- Exporta `AVALONIA_TELEMETRY_OPTOUT=1` al compilar.
 
 ## Reglas
 - Nunca usar la bóveda real (`%LOCALAPPDATA%\VMVault`) en pruebas ni credenciales reales.
@@ -23,3 +24,5 @@ Guía para sesiones de Claude en este repositorio. Las instrucciones completas d
 - Textos de interfaz en español de España.
 - Al terminar: actualizar `CHANGELOG.md`, `PROJECT_STATUS.md` y, si aplica, `SECURITY.md` / `ARCHITECTURE.md`.
 - Las claves de recursos XAML deben ser únicas entre diccionarios (un conflicto `Label` rompió el arranque en 0.1.0).
+- Interfaz en Avalonia (`src/VMVault.App`); view models y servicios en `src/VMVault.Presentation`, que no puede referenciar Avalonia. Lo que dependa del sistema va detrás de un contrato de `Presentation/Platform/Abstractions.cs`, con implementación en `App/Platform/Windows` o `App/Platform/Unix`.
+- No añadir paquetes que envíen telemetría (mantener excluido `Avalonia.BuildServices`).

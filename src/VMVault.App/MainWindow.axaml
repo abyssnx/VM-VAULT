@@ -1,0 +1,111 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ic="using:FluentIcons.Avalonia"
+        x:Class="VMVault.App.MainWindow"
+        Title="VM Vault" Width="1280" Height="800" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Icon="/Assets/vmvault-256.png">
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+L" Command="{Binding LockCommand}"/>
+        <KeyBinding Gesture="F5" Command="{Binding RefreshInventoryCommand}"/>
+        <KeyBinding Gesture="Alt+Left" Command="{Binding BackCommand}"/>
+    </Window.KeyBindings>
+    <LayoutTransformControl LayoutTransform="{Binding UiScale, Converter={StaticResource Scale}}">
+        <Grid ColumnDefinitions="236,*">
+            <!-- Sidebar -->
+            <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,18,18,14">
+                        <Image Source="{StaticResource Logo}" Width="30" Height="30"/>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="VM Vault" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock Text="Laboratorios y credenciales" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border DockPanel.Dock="Bottom" Margin="12" Padding="12,10" CornerRadius="8" Background="{DynamicResource CardBrush}"
+                            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="Bloquear bóveda (Ctrl+L)" Command="{Binding LockCommand}"
+                                    AutomationProperties.Name="Bloquear bóveda">
+                                <ic:SymbolIcon Symbol="LockClosed"/>
+                            </Button>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource SuccessBrush}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Bóveda desbloqueada" FontSize="12"/>
+                                </StackPanel>
+                                <TextBlock Text="AES-256-GCM · Argon2id" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="14,2,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <ListBox x:Name="Nav" Classes="nav" ItemsSource="{Binding VisibleNav}" SelectedValueBinding="{Binding Page}" SelectedValue="{Binding CurrentNav}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Navegación">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel AutomationProperties.Name="{Binding Title}">
+                                    <Border Height="1" Margin="16,8" Background="{DynamicResource LineBrush}" IsVisible="{Binding SectionStart}"/>
+                                    <Border Classes="navitem" CornerRadius="6" Padding="10,8" Margin="8,1">
+                                        <Grid>
+                                            <Border Classes="pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-10,0,0,0"
+                                                    Background="{DynamicResource AccentBrush}"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ic:SymbolIcon Symbol="{Binding Glyph, Converter={StaticResource Glyph}}" FontSize="17" Width="26" HorizontalAlignment="Left"/>
+                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Main area -->
+            <DockPanel Grid.Column="1">
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Classes="icon" ToolTip.Tip="Actualizar inventario de hipervisores (F5)" Command="{Binding RefreshInventoryCommand}" AutomationProperties.Name="Actualizar inventario">
+                                <ic:SymbolIcon Symbol="ArrowClockwise"/>
+                            </Button>
+                            <Button Classes="icon" ToolTip.Tip="Cambiar tema claro / oscuro" Command="{Binding ToggleThemeCommand}" AutomationProperties.Name="Cambiar tema">
+                                <ic:SymbolIcon Symbol="DarkTheme"/>
+                            </Button>
+                            <Button Classes="icon" ToolTip.Tip="Bloquear (Ctrl+L)" Command="{Binding LockCommand}" AutomationProperties.Name="Bloquear">
+                                <ic:SymbolIcon Symbol="LockClosed"/>
+                            </Button>
+                        </StackPanel>
+                        <Button DockPanel.Dock="Left" Classes="icon" ToolTip.Tip="Atrás (Alt+←)" Command="{Binding BackCommand}" Margin="0,0,8,0" AutomationProperties.Name="Atrás">
+                            <ic:SymbolIcon Symbol="ArrowLeft"/>
+                        </Button>
+                        <TextBox x:Name="SearchBox" Text="{Binding GlobalSearch}" MinWidth="420" MaxWidth="560" HorizontalAlignment="Left"
+                                 PlaceholderText="Buscar máquinas y credenciales · Ctrl+K para copiar" AutomationProperties.Name="Búsqueda global"
+                                 ToolTip.Tip="Busca por nombre, IP, hostname, usuario, etiqueta, SO… (Ctrl+F). Ctrl+K abre la búsqueda rápida para copiar credenciales.">
+                            <TextBox.InnerLeftContent>
+                                <ic:SymbolIcon Symbol="Search" Classes="muted" FontSize="15" Margin="10,0,2,0"/>
+                            </TextBox.InnerLeftContent>
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                    </DockPanel>
+                </Border>
+                <ProgressBar DockPanel.Dock="Top" IsIndeterminate="{Binding Busy}" Height="2" MinHeight="2" IsVisible="{Binding Busy}"/>
+                <Grid>
+                    <ContentControl Content="{Binding CurrentPage}" Focusable="False"/>
+                    <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" Padding="16,10" CornerRadius="8" MaxWidth="720"
+                            Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                            BoxShadow="0 2 16 0 #4D000000" IsVisible="{Binding Toast, Converter={StaticResource Truthy}}">
+                        <TextBlock Text="{Binding Toast}" TextWrapping="Wrap"/>
+                    </Border>
+                    <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,8,16,0" Padding="10,4" CornerRadius="6" Background="{DynamicResource CardBrush}"
+                            IsVisible="{Binding BusyText, Converter={StaticResource Truthy}}">
+                        <TextBlock Text="{Binding BusyText}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                    </Border>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </LayoutTransformControl>
+</Window>

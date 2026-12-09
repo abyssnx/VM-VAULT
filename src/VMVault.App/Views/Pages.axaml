@@ -1,0 +1,689 @@
+<DataTemplates xmlns="https://github.com/avaloniaui"
+               x:Class="VMVault.App.Views.Pages"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ic="using:FluentIcons.Avalonia"
+               xmlns:vm="using:VMVault.Presentation.ViewModels"
+               xmlns:v="using:VMVault.App.Views"
+               xmlns:app="using:VMVault.App">
+
+    <!-- ===================== Dashboard ===================== -->
+    <DataTemplate DataType="vm:DashboardViewModel">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,24">
+                <TextBlock Text="Inicio" Classes="h1"/>
+                <TextBlock Text="Resumen de tus laboratorios virtualizados" Classes="muted" Margin="0,0,0,20"/>
+                <UniformGrid Columns="4" Margin="-6,0">
+                    <Border Classes="card" Margin="6">
+                        <StackPanel><TextBlock Text="Máquinas" Classes="muted"/><TextBlock Text="{Binding Total}" Classes="stat"/>
+                            <TextBlock Classes="small" Foreground="{DynamicResource MutedBrush}"><Run Text="{Binding Missing, Mode=OneWay}"/><Run Text=" no encontradas"/></TextBlock></StackPanel>
+                    </Border>
+                    <Border Classes="card" Margin="6">
+                        <StackPanel><TextBlock Text="En ejecución" Classes="muted"/><TextBlock Text="{Binding Running}" Classes="stat" Foreground="{DynamicResource SuccessBrush}"/>
+                            <TextBlock Classes="small" Foreground="{DynamicResource MutedBrush}"><Run Text="{Binding Stopped, Mode=OneWay}"/><Run Text=" apagadas o suspendidas"/></TextBlock></StackPanel>
+                    </Border>
+                    <Border Classes="card" Margin="6">
+                        <StackPanel><TextBlock Text="Credenciales" Classes="muted"/><TextBlock Text="{Binding CredentialCount}" Classes="stat"/>
+                            <TextBlock Classes="small" Foreground="{DynamicResource WarningBrush}"><Run Text="{Binding Weak, Mode=OneWay}"/><Run Text=" débiles · "/><Run Text="{Binding Reused, Mode=OneWay}"/><Run Text=" reutilizadas"/></TextBlock></StackPanel>
+                    </Border>
+                    <Border Classes="card" Margin="6">
+                        <StackPanel><TextBlock Text="Favoritos" Classes="muted"/><TextBlock Text="{Binding Favorites}" Classes="stat"/>
+                            <TextBlock Text="máquinas marcadas" Classes="small" Foreground="{DynamicResource MutedBrush}"/></StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Grid Margin="0,18,0,0" ColumnDefinitions="3*,18,2*">
+                    <Border Classes="card" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Últimas máquinas utilizadas" Classes="h2"/>
+                            <TextBlock Text="Aún no hay máquinas. Pulsa F5 para leer el inventario de tus hipervisores o añade una manual."
+                                       Classes="muted" IsVisible="{Binding Recent.Count, Converter={StaticResource Truthy}, ConverterParameter=not}"/>
+                            <ItemsControl ItemsSource="{Binding Recent}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <DockPanel.ContextMenu><v:MachineMenu/></DockPanel.ContextMenu>
+                                            <v:MachineActions DockPanel.Dock="Right" VerticalAlignment="Center"/>
+                                            <Button Classes="flat" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}" Padding="8">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Classes="dot" Classes.running="{Binding StateRunning}" Classes.paused="{Binding StatePaused}" Classes.missing="{Binding StateMissing}" Margin="0,0,10,0"/>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                        <TextBlock Classes="small" Foreground="{DynamicResource MutedBrush}">
+                                                            <Run Text="{Binding Hypervisor, Converter={StaticResource LabelText}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding State, Converter={StaticResource LabelText}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding IpText, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Button>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="2">
+                        <Border Classes="card">
+                            <StackPanel>
+                                <TextBlock Text="Estado de la bóveda" Classes="h2"/>
+                                <TextBlock Text="Desbloqueada · cifrado AES-256-GCM, clave derivada con Argon2id" TextWrapping="Wrap"/>
+                                <TextBlock Classes="label" Text="Archivo"/>
+                                <SelectableTextBlock Text="{Binding VaultPath}" Classes="mono" FontSize="12" TextWrapping="Wrap"/>
+                                <TextBlock Classes="label" Text="Última copia de seguridad"/>
+                                <TextBlock Text="{Binding LastBackup}"/>
+                                <TextBlock Classes="label" Text="Bloqueo automático"/>
+                                <TextBlock Text="{Binding AutoLock}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card" Margin="0,18,0,0">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" FontSize="22" FontWeight="SemiBold" ToolTip.Tip="Porcentaje de credenciales sin problemas">
+                                        <Run Text="{Binding HealthScore, Mode=OneWay}"/><Run Text=" %" FontSize="14"/>
+                                    </TextBlock>
+                                    <TextBlock Text="Salud de la bóveda" Classes="h2"/>
+                                </DockPanel>
+                                <TextBlock Classes="muted small" Margin="0,0,0,6"
+                                           Text="Calculado en local con la fortaleza y la huella de cada contraseña, sin descifrarlas."/>
+                                <ItemsControl ItemsSource="{Binding Health}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Classes="flat" Command="{Binding $parent[ItemsControl].DataContext.OpenHealthCommand}" CommandParameter="{Binding}"
+                                                    AutomationProperties.Name="{Binding Text}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Classes="dot" Classes.ok="{Binding Good}" Classes.bad="{Binding Bad}" Classes.info="{Binding Info}" Width="8" Height="8" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card" Margin="0,18,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Hipervisores" Classes="h2"/>
+                                <ItemsControl ItemsSource="{Binding Hypervisors}">
+                                    <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,2" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ===================== Machine list (table / cards) ===================== -->
+    <DataTemplate DataType="vm:MachinesViewModel">
+        <DockPanel Margin="28,24,28,0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Crear laboratorio…" Command="{Binding CreateLabCommand}" Margin="0,0,8,0" IsVisible="{Binding AllowAdd}"
+                            ToolTip.Tip="Crea varias fichas de golpe a partir de una plantilla (Active Directory, pentesting…)"/>
+                    <Button Content="Añadir máquina manual" Command="{Binding AddManualCommand}" Margin="0,0,8,0" IsVisible="{Binding AllowAdd}"/>
+                    <Button Classes="accent" Content="Actualizar inventario" Command="{Binding RefreshInventoryCommand}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Classes="h1"/>
+                    <TextBlock Classes="muted" Text="{Binding CountText}"/>
+                </StackPanel>
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <ToggleButton DockPanel.Dock="Right" ToolTip.Tip="Vista de tarjetas" AutomationProperties.Name="Vista de tarjetas" IsChecked="{Binding CardView}" Padding="10,6">
+                    <ic:SymbolIcon Symbol="Grid" FontSize="17"/>
+                </ToggleButton>
+                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StateFilters}" SelectedItem="{Binding StateFilter}" Width="190" Margin="8,0" AutomationProperties.Name="Filtrar por estado"/>
+                <TextBox Text="{Binding Search}" PlaceholderText="Filtrar por nombre, IP, usuario, etiqueta, SO o MAC" AutomationProperties.Name="Filtrar máquinas"/>
+            </DockPanel>
+
+            <Grid>
+                <DataGrid Classes="machines" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" SelectionMode="Single" RowHeight="{DynamicResource RowHeight}"
+                          Margin="0,0,0,20" IsVisible="{Binding !CardView}" app:Gestures.DoubleTap="{Binding Selected.OpenCommand}" app:Gestures.Enter="{Binding Selected.OpenCommand}">
+                    <DataGrid.ContextMenu><v:MachineMenu DataContext="{Binding Selected}"/></DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Nombre" Width="2*" MinWidth="160" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <ic:SymbolIcon Symbol="Star" IconVariant="Filled" FontSize="12" Classes="warn" Margin="0,0,6,0" IsVisible="{Binding Favorite}"/>
+                                        <Button Classes="flat" Padding="0" Command="{Binding OpenCommand}" ToolTip.Tip="Abrir ficha" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Hipervisor" Width="120" SortMemberPath="Hypervisor">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <Border Classes="chip"><TextBlock Text="{Binding Hypervisor, Converter={StaticResource LabelText}}" FontSize="12"/></Border>
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Estado" Width="140" SortMemberPath="State">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Classes="dot" Classes.running="{Binding StateRunning}" Classes.paused="{Binding StatePaused}" Classes.missing="{Binding StateMissing}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding State, Converter={StaticResource LabelText}}"/>
+                                </StackPanel>
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="IP" Binding="{Binding Ip}" Width="130"/>
+                        <DataGridTextColumn Header="Sistema" Binding="{Binding Os}" Width="*" MinWidth="110"/>
+                        <DataGridTextColumn Header="Categoría" Binding="{Binding Category}" Width="*" MinWidth="110"/>
+                        <DataGridTextColumn Header="Credenciales" Binding="{Binding CredentialCount}" Width="135"/>
+                        <DataGridTemplateColumn Header="" Width="150">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate><v:MachineActions VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <StackPanel Classes="empty" IsVisible="{Binding Items.Count, Converter={StaticResource Truthy}, ConverterParameter=not}">
+                    <ic:SymbolIcon Symbol="Window" FontSize="44" Classes="muted" HorizontalAlignment="Center"/>
+                    <TextBlock Text="No hay máquinas que mostrar" Classes="h2" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                    <TextBlock Classes="muted" TextAlignment="Center"
+                               Text="Pulsa «Actualizar inventario» para leer tus hipervisores, añade una máquina manual o cambia el filtro."/>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding CardView}">
+                    <ItemsControl ItemsSource="{Binding Items}" Margin="-6,0,-6,20">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="card" Width="280" Margin="6" Cursor="Hand" Background="{DynamicResource CardBrush}" app:Gestures.DoubleTap="{Binding OpenCommand}">
+                                    <Border.ContextMenu><v:MachineMenu/></Border.ContextMenu>
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="Abrir ficha" AutomationProperties.Name="Abrir ficha" Command="{Binding OpenCommand}">
+                                                <ic:SymbolIcon Symbol="ChevronRight"/>
+                                            </Button>
+                                            <Ellipse Classes="dot" Classes.running="{Binding StateRunning}" Classes.paused="{Binding StatePaused}" Classes.missing="{Binding StateMissing}" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <TextBlock Classes="small" Foreground="{DynamicResource MutedBrush}" Margin="17,2,0,8">
+                                            <Run Text="{Binding Hypervisor, Converter={StaticResource LabelText}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding State, Converter={StaticResource LabelText}, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Os}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Ip}" Classes="mono" Margin="0,2"/>
+                                        <TextBlock Text="{Binding Hardware}" Classes="small" Foreground="{DynamicResource MutedBrush}"/>
+                                        <DockPanel Margin="0,10,0,0">
+                                            <v:MachineActions DockPanel.Dock="Right"/>
+                                            <TextBlock VerticalAlignment="Center" Classes="small" Foreground="{DynamicResource MutedBrush}">
+                                                <Run Text="{Binding CredentialCount, Mode=OneWay}"/><Run Text=" credenciales"/>
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </DataTemplate>
+
+    <!-- ===================== Personalization (Configuración and first-run assistant) ===================== -->
+    <DataTemplate DataType="vm:PersonalizationViewModel">
+        <Grid ColumnDefinitions="*,24,*">
+            <StackPanel>
+                <TextBlock Text="Tema" Classes="label"/>
+                <ComboBox ItemsSource="{Binding Themes}" SelectedValueBinding="{Binding Key}" SelectedValue="{Binding Theme}" HorizontalAlignment="Stretch" AutomationProperties.Name="Tema">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Value}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="Color de acento" Classes="label" Margin="0,12,0,4"/>
+                <ListBox Classes="swatches" ItemsSource="{Binding Accents}" SelectedValueBinding="{Binding Key}" SelectedValue="{Binding Accent}" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Color de acento">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="ring" Width="34" Height="34" CornerRadius="17" BorderThickness="2" BorderBrush="Transparent"
+                                    ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                <Grid>
+                                    <Ellipse Width="24" Height="24" Fill="{Binding Rgb, Converter={StaticResource RgbBrush}}"/>
+                                    <ic:SymbolIcon Symbol="Desktop" FontSize="12" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   IsVisible="{Binding Rgb, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Grid Margin="0,6,0,0" ColumnDefinitions="*,12,*">
+                    <StackPanel>
+                        <TextBlock Text="Densidad" Classes="label"/>
+                        <ComboBox ItemsSource="{Binding Densities}" SelectedValueBinding="{Binding Key}" SelectedValue="{Binding Density}" HorizontalAlignment="Stretch" AutomationProperties.Name="Densidad">
+                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Value}"/></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Tamaño de la interfaz" Classes="label"/>
+                        <ComboBox ItemsSource="{Binding Scales}" SelectedValueBinding="{Binding Key}" SelectedValue="{Binding UiScale}" HorizontalAlignment="Stretch" AutomationProperties.Name="Tamaño de la interfaz">
+                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Value}"/></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Página al desbloquear" Classes="label"/>
+                <ComboBox ItemsSource="{Binding StartPages}" SelectedValueBinding="{Binding Page}" SelectedValue="{Binding StartPage}" HorizontalAlignment="Stretch" AutomationProperties.Name="Página al desbloquear">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="Vista de las máquinas" Classes="label" Margin="0,12,0,0"/>
+                <ComboBox ItemsSource="{Binding Views}" SelectedValueBinding="{Binding Key}" SelectedValue="{Binding MachinesView}" HorizontalAlignment="Stretch" AutomationProperties.Name="Vista de las máquinas">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Value}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="Hipervisores que usas" Classes="label" Margin="0,12,0,2"/>
+                <ItemsControl ItemsSource="{Binding Modules}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Title}"
+                                      ToolTip.Tip="Desactivado: no se consulta y se ocultan sus máquinas y su apartado. Los datos se conservan.">
+                                <TextBlock><Run Text="{Binding Title, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}" FontSize="11"/></TextBlock>
+                            </CheckBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Secciones de la barra lateral" Classes="label" Margin="0,12,0,2"/>
+                <ItemsControl ItemsSource="{Binding NavToggles}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Title}" IsChecked="{Binding Visible}"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ===================== Machine detail ===================== -->
+    <DataTemplate DataType="vm:MachineDetailViewModel">
+        <DockPanel Margin="28,20,28,16">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <v:MachineActions DataContext="{Binding Row}" Margin="0,0,8,0"/>
+                    <Button Content="SSH" Command="{Binding SshCommand}" IsVisible="{Binding CanSsh}" Margin="2,0" ToolTip.Tip="Abrir una sesión SSH en el terminal"/>
+                    <Button Content="RDP" Command="{Binding RdpCommand}" IsVisible="{Binding CanRdp}" Margin="2,0" ToolTip.Tip="Abrir el cliente de escritorio remoto"/>
+                    <Button Content="Web" Command="{Binding WebCommand}" Margin="2,0" ToolTip.Tip="Abrir en el navegador"/>
+                    <Button Classes="icon" ToolTip.Tip="Consultar hipervisor (IP, snapshots, estado)" AutomationProperties.Name="Consultar hipervisor" Command="{Binding RefreshDetailsCommand}" Margin="8,0,0,0">
+                        <ic:SymbolIcon Symbol="ArrowClockwise"/>
+                    </Button>
+                    <Button Classes="icon" ToolTip.Tip="Favorita" AutomationProperties.Name="Favorita" Command="{Binding Row.ToggleFavoriteCommand}">
+                        <ic:SymbolIcon Symbol="Star"/>
+                    </Button>
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse DataContext="{Binding Row}" Classes="dot" Classes.running="{Binding StateRunning}" Classes.paused="{Binding StatePaused}" Classes.missing="{Binding StateMissing}"
+                                 Width="11" Height="11" Margin="0,4,10,0"/>
+                        <TextBlock Text="{Binding Title}" Classes="h1"/>
+                    </StackPanel>
+                    <TextBlock Classes="muted" Text="{Binding Subtitle}"/>
+                </StackPanel>
+            </DockPanel>
+            <Border DockPanel.Dock="Top" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10"
+                    IsVisible="{Binding IsMissing}">
+                <TextBlock TextWrapping="Wrap" Text="El hipervisor no informa de esta máquina (eliminada, movida o en un disco no conectado). Sus datos y credenciales se conservan; si vuelve a aparecer se vinculará automáticamente."/>
+            </Border>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <Button DockPanel.Dock="Left" Classes="danger" Content="Eliminar de VM Vault…" Command="{Binding DeleteCommand}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="Cambios sin guardar" Classes="warn" VerticalAlignment="Center" Margin="0,0,10,0" IsVisible="{Binding Dirty}"/>
+                    <Button Classes="accent" Content="Guardar cambios" Command="{Binding SaveCommand}" IsEnabled="{Binding Dirty}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <TabControl SelectedIndex="{Binding Tab}">
+                <TabItem Header="Resumen">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="0,12,8,0" ColumnDefinitions="*,18,*">
+                            <Border Classes="card" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="Datos manuales" Classes="h2"/>
+                                    <TextBlock Text="Nunca se sobrescriben al actualizar el inventario." Classes="muted small"/>
+                                    <TextBlock Text="Nombre personalizado" Classes="label"/>
+                                    <TextBox Text="{Binding DisplayName}"/>
+                                    <TextBlock Text="Sistema operativo y versión" Classes="label"/>
+                                    <TextBox Text="{Binding OsVersion}"/>
+                                    <Grid ColumnDefinitions="*,12,*">
+                                        <StackPanel><TextBlock Text="Hostname" Classes="label"/><TextBox Text="{Binding Hostname}"/></StackPanel>
+                                        <StackPanel Grid.Column="2"><TextBlock Text="Dominio" Classes="label"/><TextBox Text="{Binding Domain}"/></StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="IPs manuales (separadas por comas)" Classes="label"/>
+                                    <TextBox Text="{Binding ManualIps}" Classes="mono"/>
+                                    <TextBlock Text="Servicios y puertos" Classes="label"/>
+                                    <TextBox Text="{Binding ServicesAndPorts}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54"/>
+                                    <TextBlock Text="Categoría" Classes="label"/>
+                                    <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding Category}" HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock Text="Etiquetas (separadas por comas)" Classes="label"/>
+                                    <TextBox Text="{Binding Tags}"/>
+                                    <Grid ColumnDefinitions="*,12,*,12,2*">
+                                        <StackPanel><TextBlock Text="Puerto SSH" Classes="label"/><TextBox Text="{Binding SshPort}"/></StackPanel>
+                                        <StackPanel Grid.Column="2"><TextBlock Text="Puerto RDP" Classes="label"/><TextBox Text="{Binding RdpPort}"/></StackPanel>
+                                        <StackPanel Grid.Column="4"><TextBlock Text="URL web" Classes="label"/><TextBox Text="{Binding WebUrl}"/></StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="Datos del hipervisor" Classes="h2"/>
+                                    <TextBlock Text="Detectados automáticamente; solo lectura." Classes="muted small"/>
+                                    <TextBlock Text="Nombre en el hipervisor" Classes="label"/><SelectableTextBlock Text="{Binding DetectedName, TargetNullValue='—'}"/>
+                                    <TextBlock Text="Tipo de SO" Classes="label"/><SelectableTextBlock Text="{Binding DetectedOs}"/>
+                                    <TextBlock Text="IPs detectadas" Classes="label"/><SelectableTextBlock Text="{Binding DetectedIps}" TextWrapping="Wrap" Classes="mono"/>
+                                    <TextBlock Text="Archivo de configuración" Classes="label"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="Abrir carpeta" AutomationProperties.Name="Abrir carpeta" Command="{Binding OpenFolderCommand}">
+                                            <ic:SymbolIcon Symbol="FolderOpen"/>
+                                        </Button>
+                                        <SelectableTextBlock Text="{Binding ConfigPath}" TextWrapping="Wrap" Classes="mono" FontSize="12"/>
+                                    </DockPanel>
+                                    <TextBlock Text="Identificador" Classes="label"/><SelectableTextBlock Text="{Binding ExternalId}" Classes="mono" FontSize="12"/>
+                                    <TextBlock Text="Actividad" Classes="label"/>
+                                    <TextBlock Classes="small" TextWrapping="Wrap">
+                                        <Run Text="Añadida: "/><Run Text="{Binding Created, Mode=OneWay}"/><LineBreak/>
+                                        <Run Text="Vista por última vez: "/><Run Text="{Binding LastSeen, Mode=OneWay}"/><LineBreak/>
+                                        <Run Text="Último uso desde VM Vault: "/><Run Text="{Binding LastUsed, Mode=OneWay}"/><LineBreak/>
+                                        <Run Text="Datos del hipervisor actualizados: "/><Run Text="{Binding Refreshed, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Credenciales">
+                    <DockPanel Margin="0,12,0,0">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Classes="accent" Content="Nueva credencial" Command="{Binding AddCredentialCommand}"/>
+                            <TextBlock Text="Las contraseñas permanecen cifradas en memoria y solo se descifran al copiarlas o mostrarlas." Classes="muted" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Sin credenciales. Añade la primera con «Nueva credencial»." Classes="muted"
+                                           IsVisible="{Binding Credentials.Count, Converter={StaticResource Truthy}, ConverterParameter=not}"/>
+                                <ItemsControl ItemsSource="{Binding Credentials}">
+                                    <ItemsControl.ItemTemplate><DataTemplate><v:CredentialRow/></DataTemplate></ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </TabItem>
+                <TabItem Header="Red">
+                    <StackPanel Margin="0,12,0,0">
+                        <DataGrid ItemsSource="{Binding Adapters}" MaxHeight="320">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Adaptador" Binding="{Binding Index}" Width="90"/>
+                                <DataGridTextColumn Header="Modo" Binding="{Binding Mode}" Width="140"/>
+                                <DataGridTextColumn Header="Red / interfaz" Binding="{Binding Network}" Width="*"/>
+                                <DataGridTextColumn Header="MAC" Binding="{Binding Mac}" Width="180"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="IPs detectadas" Classes="label" Margin="0,16,0,4"/>
+                        <SelectableTextBlock Text="{Binding DetectedIps}" Classes="mono" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </TabItem>
+                <TabItem Header="Hardware">
+                    <StackPanel Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Classes="card" Width="200" Margin="0,0,12,0"><StackPanel><TextBlock Text="vCPU" Classes="muted"/><TextBlock Text="{Binding Cpu}" Classes="stat"/></StackPanel></Border>
+                            <Border Classes="card" Width="200"><StackPanel><TextBlock Text="Memoria" Classes="muted"/><TextBlock Text="{Binding Memory}" Classes="stat"/></StackPanel></Border>
+                        </StackPanel>
+                        <TextBlock Text="Discos" Classes="h2" Margin="0,18,0,8"/>
+                        <DataGrid ItemsSource="{Binding Disks}" MaxHeight="320">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Controlador" Binding="{Binding Controller}" Width="120"/>
+                                <DataGridTextColumn Header="Ruta" Binding="{Binding Path}" Width="*"/>
+                                <DataGridTextColumn Header="Tamaño en disco" Binding="{Binding SizeBytes, Converter={StaticResource LabelText}}" Width="140"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </TabItem>
+                <TabItem Header="Snapshots">
+                    <StackPanel Margin="0,12,0,0">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Crear snapshot…" Command="{Binding TakeSnapshotCommand}" VerticalAlignment="Top" IsVisible="{Binding CanSnapshot}"/>
+                            <TextBlock Classes="muted" Margin="0,0,12,0"
+                                       Text="Snapshots informados por el hipervisor. Restaurar pide confirmación y requiere la máquina apagada o suspendida. VM Vault no elimina snapshots."/>
+                        </DockPanel>
+                        <TextBlock Margin="0,8"><Run Text="Actual: "/><Run Text="{Binding CurrentSnapshot, Mode=OneWay, TargetNullValue='—'}" FontWeight="SemiBold"/></TextBlock>
+                        <TextBlock Classes="muted" Text="Esta máquina no tiene snapshots." IsVisible="{Binding Snapshots, Converter={StaticResource Truthy}, ConverterParameter=not}"/>
+                        <ItemsControl ItemsSource="{Binding Snapshots}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,3">
+                                        <Button DockPanel.Dock="Right" Content="Restaurar…" Padding="10,3" AutomationProperties.Name="{Binding StringFormat='Restaurar {0}'}"
+                                                Command="{Binding $parent[ItemsControl].DataContext.RestoreSnapshotCommand}" CommandParameter="{Binding}"
+                                                IsVisible="{Binding $parent[ItemsControl].DataContext.CanSnapshot}"/>
+                                        <ic:SymbolIcon Symbol="History" Classes="muted" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </TabItem>
+                <TabItem Header="Notas">
+                    <DockPanel Margin="0,12,0,0">
+                        <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="0,0,0,6"
+                                   Text="Documentación técnica en Markdown (se guarda cifrada con el resto de la ficha). Usa ``` para bloques de código."/>
+                        <TextBox Text="{Binding Notes}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap" Classes="mono" VerticalContentAlignment="Top"/>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+    </DataTemplate>
+
+    <!-- ===================== Credentials ===================== -->
+    <DataTemplate DataType="vm:CredentialsViewModel">
+        <DockPanel Margin="28,24,28,0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <Button DockPanel.Dock="Right" Classes="accent" Content="Nueva credencial" Command="{Binding AddCommand}" VerticalAlignment="Center"/>
+                <StackPanel>
+                    <TextBlock Text="Credenciales" Classes="h1"/>
+                    <TextBlock Classes="muted" Text="Todas las credenciales de la bóveda. Análisis de robustez y reutilización hecho localmente."/>
+                </StackPanel>
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Width="170" Margin="8,0,0,0" AutomationProperties.Name="Filtro"/>
+                <TextBox Text="{Binding Search}" PlaceholderText="Buscar por título, usuario, dominio, servicio o máquina" AutomationProperties.Name="Buscar credenciales"/>
+            </DockPanel>
+            <Grid>
+                <StackPanel Classes="empty" IsVisible="{Binding Items.Count, Converter={StaticResource Truthy}, ConverterParameter=not}">
+                    <ic:SymbolIcon Symbol="Key" FontSize="44" Classes="muted" HorizontalAlignment="Center"/>
+                    <TextBlock Text="No hay credenciales que mostrar" Classes="h2" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                    <TextBlock Classes="muted" TextAlignment="Center"
+                               Text="Pulsa «Nueva credencial» o añádela desde la ficha de una máquina. Si has filtrado, prueba con otro término."/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Items}" Margin="0,0,0,20">
+                        <ItemsControl.ItemTemplate><DataTemplate><v:CredentialRow/></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </DataTemplate>
+
+    <!-- ===================== Categories ===================== -->
+    <DataTemplate DataType="vm:CategoriesViewModel">
+        <DockPanel Margin="28,24,28,0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <Button DockPanel.Dock="Right" Classes="accent" Content="Nueva categoría" Command="{Binding NewCommand}" VerticalAlignment="Center"/>
+                <StackPanel>
+                    <TextBlock Text="Categorías" Classes="h1"/>
+                    <TextBlock Classes="muted" Text="Organiza tus laboratorios en categorías y subcategorías. Las etiquetas se editan en cada ficha."/>
+                </StackPanel>
+            </DockPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Items}" Margin="0,0,0,20">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="card" Padding="14,8" Margin="{Binding Indent, Converter={StaticResource Indent}}">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Classes="icon" ToolTip.Tip="Nueva subcategoría" AutomationProperties.Name="Nueva subcategoría"
+                                                Command="{Binding $parent[ItemsControl].DataContext.NewCommand}" CommandParameter="{Binding}">
+                                            <ic:SymbolIcon Symbol="Add"/>
+                                        </Button>
+                                        <Button Classes="icon" ToolTip.Tip="Renombrar" AutomationProperties.Name="Renombrar"
+                                                Command="{Binding $parent[ItemsControl].DataContext.RenameCommand}" CommandParameter="{Binding}">
+                                            <ic:SymbolIcon Symbol="Rename"/>
+                                        </Button>
+                                        <Button Classes="icon" ToolTip.Tip="Eliminar" AutomationProperties.Name="Eliminar"
+                                                Command="{Binding $parent[ItemsControl].DataContext.DeleteCommand}" CommandParameter="{Binding}">
+                                            <ic:SymbolIcon Symbol="Delete"/>
+                                        </Button>
+                                    </StackPanel>
+                                    <Button Classes="flat" HorizontalAlignment="Left" Command="{Binding $parent[ItemsControl].DataContext.OpenCommand}" CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ic:SymbolIcon Symbol="Tag" Classes="accent" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Foreground="{DynamicResource MutedBrush}" Margin="10,0,0,0"><Run Text="{Binding Machines, Mode=OneWay}"/><Run Text=" máquinas"/></TextBlock>
+                                        </StackPanel>
+                                    </Button>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </DataTemplate>
+
+    <!-- ===================== Backups ===================== -->
+    <DataTemplate DataType="vm:BackupsViewModel">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,24">
+                <TextBlock Text="Copias de seguridad" Classes="h1"/>
+                <TextBlock Classes="muted" Margin="0,0,0,16"
+                           Text="Las copias son la bóveda completa cifrada (AES-256-GCM). Se abren con la contraseña maestra vigente al crearlas. Nunca se exportan credenciales sin cifrar."/>
+                <WrapPanel Margin="0,0,0,16">
+                    <Button Classes="accent" Content="Crear copia ahora" Command="{Binding BackupNowCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Exportar copia cifrada…" Command="{Binding ExportCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Verificar una copia…" Command="{Binding VerifyCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Restaurar una copia…" Command="{Binding RestoreCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Importar CSV…" Command="{Binding ImportCsvCommand}" Margin="0,0,8,8"/>
+                </WrapPanel>
+                <Border Classes="card">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Cambiar carpeta…" Command="{Binding ChooseFolderCommand}" VerticalAlignment="Top"/>
+                            <StackPanel>
+                                <TextBlock Text="Carpeta de copias" Classes="h2"/>
+                                <SelectableTextBlock Text="{Binding Folder}" Classes="mono" FontSize="12"/>
+                                <TextBlock Classes="muted small" Margin="0,4,0,0"><Run Text="Última copia: "/><Run Text="{Binding LastBackup, Mode=OneWay}"/></TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Files}" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="Verificar" Margin="4,0" Command="{Binding $parent[ItemsControl].DataContext.VerifyCommand}" CommandParameter="{Binding}"/>
+                                            <Button Content="Restaurar" Command="{Binding $parent[ItemsControl].DataContext.RestoreCommand}" CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                        <ic:SymbolIcon Symbol="Archive" Classes="muted" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Classes="small" Foreground="{DynamicResource MutedBrush}"><Run Text="{Binding LastWriteTime, StringFormat='{}{0:dd/MM/yyyy HH:mm}', Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Length, Converter={StaticResource LabelText}, Mode=OneWay}"/></TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ===================== Settings ===================== -->
+    <DataTemplate DataType="vm:SettingsViewModel">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,24" MaxWidth="880" HorizontalAlignment="Left">
+                <TextBlock Text="Configuración" Classes="h1"/>
+                <TextBlock Classes="muted" Margin="0,0,0,16"><Run Text="VM Vault "/><Run Text="{Binding Version, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding PlatformName, Mode=OneWay}"/><Run Text=" · datos en "/><Run Text="{Binding DataDir, Mode=OneWay}"/></TextBlock>
+
+                <Border Classes="card" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Seguridad" Classes="h2"/>
+                        <Grid ColumnDefinitions="*,16,*,16,*">
+                            <StackPanel><TextBlock Text="Bloqueo por inactividad (min, 0 = nunca)" Classes="label"/><TextBox Text="{Binding AutoLockMinutes}"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Limpiar portapapeles (s)" Classes="label"/><TextBox Text="{Binding ClipboardClearSeconds}"/></StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Text="Mostrar contraseña durante (s)" Classes="label"/><TextBox Text="{Binding RevealSeconds}"/></StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding IdleScope}" Classes="muted small" Margin="0,4,0,0"/>
+                        <CheckBox Content="{Binding SessionLockText}" IsChecked="{Binding LockOnSessionLock}" IsEnabled="{Binding CanSessionLock}" Margin="0,10,0,0"/>
+                        <CheckBox Content="Bloquear al minimizar" IsChecked="{Binding LockOnMinimize}"/>
+                        <Button Content="Cambiar contraseña maestra…" Command="{Binding ChangeMasterPasswordCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Margin="0,0,0,14">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="Abrir el asistente…" Command="{Binding OpenAssistantCommand}" VerticalAlignment="Top"/>
+                            <StackPanel>
+                                <TextBlock Text="Personalización" Classes="h2"/>
+                                <TextBlock Classes="muted" Text="Los cambios se aplican al momento."/>
+                            </StackPanel>
+                        </DockPanel>
+                        <ContentControl Content="{Binding Personalization}" Focusable="False"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding IntegrationTitle}" Classes="h2"/>
+                        <CheckBox Content="Minimizar y cerrar al área de notificación" IsChecked="{Binding MinimizeToTray}"/>
+                        <CheckBox Content="{Binding StartWithSystemText}" IsChecked="{Binding StartWithWindows}" IsEnabled="{Binding CanAutoStart}"/>
+                        <CheckBox Content="Iniciar minimizado" IsChecked="{Binding StartMinimized}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Hipervisores" Classes="h2"/>
+                        <SelectableTextBlock Text="{Binding Hypervisors}" Classes="mono" FontSize="12" TextWrapping="Wrap"/>
+                        <CheckBox Content="Actualizar inventario al desbloquear" IsChecked="{Binding RefreshInventoryOnUnlock}" Margin="0,10,0,0"/>
+                        <TextBlock Text="Ruta de VBoxManage (vacío = detección automática)" Classes="label"/>
+                        <TextBox Text="{Binding VBoxManagePath, UpdateSourceTrigger=LostFocus}"/>
+                        <TextBlock Text="Ruta de vmrun (vacío = detección automática)" Classes="label"/>
+                        <TextBox Text="{Binding VmrunPath, UpdateSourceTrigger=LostFocus}"/>
+                        <DockPanel Margin="0,12,0,4">
+                            <Button DockPanel.Dock="Right" Content="Añadir carpeta…" Command="{Binding AddFolderCommand}"/>
+                            <TextBlock Text="Carpetas con máquinas VMware (además del inventario de Workstation)" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Folders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2">
+                                        <Button DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="Quitar" AutomationProperties.Name="Quitar carpeta"
+                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveFolderCommand}" CommandParameter="{Binding}">
+                                            <ic:SymbolIcon Symbol="Delete"/>
+                                        </Button>
+                                        <TextBlock Text="{Binding}" Classes="mono" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Copias automáticas" Classes="h2"/>
+                        <CheckBox Content="Crear copia cifrada automática al desbloquear" IsChecked="{Binding AutoBackupEnabled}"/>
+                        <Grid ColumnDefinitions="*,16,*">
+                            <StackPanel><TextBlock Text="Frecuencia (días)" Classes="label"/><TextBox Text="{Binding AutoBackupDays}"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Copias a conservar" Classes="label"/><TextBox Text="{Binding BackupsToKeep}"/></StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel>
+                        <TextBlock Text="Conexiones rápidas" Classes="h2"/>
+                        <TextBlock Text="{Binding Tools}" TextWrapping="Wrap"/>
+                        <TextBlock Classes="muted small" Margin="0,6,0,0"
+                                   Text="Por seguridad las contraseñas nunca se pasan por línea de comandos: se abre el cliente y se copia la contraseña al portapapeles cuando la necesites."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+</DataTemplates>
