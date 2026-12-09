@@ -2,6 +2,7 @@
 
 ## Hecho
 - **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+- **0.6.0**: informe de salud, snapshots (crear/restaurar) y plantillas de laboratorio.
 - **0.5.0**: módulos WSL y Docker; apartados de hipervisores no instalados ocultos.
 - **0.4.0**: hipervisores como módulos activables y módulo Hyper-V.
 - **0.3.0**: interfaz personalizable y asistente de primer inicio.
@@ -17,7 +18,7 @@
 
 ### P1 · Funcionalidad
 10. **Vista previa de Markdown** en Notas (editor y vista divididos, con resaltado de bloques de código).
-11. **Snapshots**: crear y restaurar con confirmación explícita (VBoxManage snapshot / vmrun snapshot).
+11. ~~**Snapshots**~~ (0.6.0, sin eliminar): crear y restaurar con confirmación explícita (VBoxManage snapshot / vmrun snapshot).
 12. **Duplicar ficha** para clones de laboratorio (copia las credenciales a la nueva máquina).
 
 ### P2

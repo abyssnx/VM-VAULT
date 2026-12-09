@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 2026-12-09 · versión 0.5.0
+Actualizado: 2026-12-09 · versión 0.6.0
 
 ## Verificado
 - `dotnet test`: 37 pruebas superadas (espera progresiva de desbloqueo, compatibilidad con bóvedas de esquema v1 y rechazo de esquemas futuros, cifrado, vector RFC 9106, contraseña incorrecta, manipulación e intercambio de registros, rebaja de parámetros KDF, cambio de contraseña maestra, copia y verificación, bóveda bloqueada, rutas con espacios, inyección de argumentos, parsers de VBoxManage/VMX/vmrun, sincronización con máquinas movidas, clones y desaparecidas, CSV).
@@ -8,6 +8,7 @@ Actualizado: 2026-12-09 · versión 0.5.0
 - Detección real de VMware Workstation 17.6.4 (sin máquinas registradas en el equipo de pruebas).
 - Interfaz probada en modo portable: creación y desbloqueo de bóveda, dashboard, listado, ficha, alta de credencial, copia de contraseña y limpieza del portapapeles (incluido respetar una copia posterior del usuario).
 - 0.2.0 en modo portable (UI Automation): el autobloqueo cierra un diálogo abierto y muestra la pantalla de desbloqueo; la espera progresiva aparece tras 3 fallos; un valor fuera de rango (5000 min) se ajusta a 1440 con aviso; Ctrl+K copia contraseña y usuario y abre la ficha.
+- 0.6.0: snapshots verificados con VMs desechables creadas y borradas para la prueba (VirtualBox: crear 2, cambiar RAM, restaurar → RAM y snapshot actual vuelven; VMware: .vmx sin discos, crear 2 y restaurar). Plantilla AD e informe de salud verificados en la interfaz con la bóveda de prueba. 54 pruebas.
 - 0.5.0: detección real en este equipo: WSL 2.7.8.0 detectado (sin distribuciones propias, `docker-desktop` omitida); Docker instalado con el motor parado (se informa); barra lateral muestra VMware, VirtualBox y WSL y oculta Hyper-V (sin permiso) y Docker. Listado y acciones de WSL/Docker solo con pruebas simuladas.
 - 0.4.0: desactivar VirtualBox oculta su apartado y sus máquinas en «Todas las máquinas» (UI Automation, modo portable). Hyper-V: script validado con el analizador de PowerShell y detección real en este equipo (responde «sin permiso»: el usuario no está en «Administradores de Hyper-V»); inventario y acciones solo con pruebas simuladas.
 - 0.3.0 en modo portable (UI Automation): el asistente aparece tras el primer desbloqueo, el estilo «Técnico» + acento verde azulado se aplican y guardan; no vuelve a aparecer; ocultar secciones y el tamaño 110 % se aplican al momento sin perder la selección de la barra lateral; tema claro con el color de Windows.

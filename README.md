@@ -13,6 +13,7 @@ Aplicación de escritorio para Windows 10/11 que centraliza el inventario, la do
 - Mostrar contraseña temporalmente, **generador** con CSPRNG y detección local de contraseñas **débiles y reutilizadas**.
 - Categorías y subcategorías, etiquetas, favoritos, filtros por estado y **búsqueda global** (nombre, IP, hostname, usuario, SO, etiqueta, MAC…).
 - Notas técnicas en Markdown por máquina.
+- **Informe de salud de la bóveda**, **snapshots** (crear y restaurar en VirtualBox y VMware) y **plantillas de laboratorio** (AD, pentesting, firewall, malware).
 - **Conexiones rápidas** SSH (OpenSSH / Windows Terminal), RDP (mstsc) y web. Las contraseñas nunca se pasan por línea de comandos.
 - **Copias de seguridad cifradas** manuales y automáticas con rotación, verificación de integridad y restauración segura (siempre guarda antes la bóveda actual). Importación CSV con advertencias.
 - Bloqueo manual (Ctrl+L), por inactividad, al bloquear Windows y opcionalmente al minimizar.

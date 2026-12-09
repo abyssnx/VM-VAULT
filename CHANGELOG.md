@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.6.0] - 2026-12-09
+
+### Añadido
+- **Informe de salud de la bóveda** en Inicio (#1): porcentaje de credenciales sin problemas y lista de débiles, reutilizadas, caducadas, sin contraseña, que caducan en 14 días o sin cambiar en un año; avisos de copia de seguridad antigua y bloqueo automático desactivado. Cada línea abre Credenciales filtradas. No descifra contraseñas.
+- **Snapshots** (#2): crear y restaurar desde la ficha en VirtualBox y VMware. Restaurar pide confirmación y requiere la máquina apagada o suspendida. VM Vault no elimina snapshots.
+- **Plantillas de laboratorio** (#3): Active Directory, Pentesting, Firewall y red, y Análisis de malware. Crean las fichas manuales y sus cuentas habituales sin contraseña.
+
 ## [0.5.0] - 2026-12-09
 
 ### Añadido
