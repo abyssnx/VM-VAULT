@@ -135,6 +135,18 @@ public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
         _main.OpenMachine(m);
     }
 
+    [RelayCommand]
+    void CreateLab()
+    {
+        if (LabTemplateWindow.Ask() is not { } pick) return;
+        var r = LabTemplates.Instantiate(pick.Template, pick.Name, pick.Domain, _main.Vault.Categories);
+        if (r.NewCategory is { } cat) _main.Vault.Save(cat);
+        foreach (var m in r.Machines) _main.Vault.Save(m);
+        foreach (var c in r.Credentials) _main.Vault.Save(c);
+        Refresh();
+        _main.Notify($"Laboratorio «{pick.Name.Trim()}»: {r.Machines.Count} fichas y {r.Credentials.Count} cuentas creadas. Faltan las contraseñas.");
+    }
+
     [RelayCommand] Task RefreshInventory() => _main.RefreshInventory();
 }
 
