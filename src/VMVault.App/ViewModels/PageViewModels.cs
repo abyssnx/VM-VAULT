@@ -25,6 +25,9 @@ public sealed partial class DashboardViewModel : ObservableObject, IRefreshable
     public int Favorites { get; private set; }
     public int Weak { get; private set; }
     public int Reused { get; private set; }
+    public sealed record HealthRow(string Text, string? Filter, bool Bad) { public override string ToString() => Text; } // accessible name
+    public int HealthScore { get; private set; }
+    public ObservableCollection<HealthRow> Health { get; } = new();
     public string VaultPath => _main.Vault.FilePath;
     public string LastBackup => Labels.Ago(_main.Settings.Current.LastBackupUtc);
     public string AutoLock => _main.Settings.Current.AutoLockMinutes > 0 ? $"{_main.Settings.Current.AutoLockMinutes} min de inactividad" : "desactivado";
@@ -50,7 +53,30 @@ public sealed partial class DashboardViewModel : ObservableObject, IRefreshable
             Hypervisors.Add(_main.Inventory.Status.TryGetValue(p.Kind, out var s)
                 ? s.Installed ? $"{p.DisplayName} {s.Version} — detectado" : $"{p.DisplayName} — {s.Message}"
                 : $"{p.DisplayName} — pendiente de detección");
+        BuildHealth();
         OnPropertyChanged(string.Empty);
+    }
+
+    void BuildHealth()
+    {
+        var r = VaultHealth.Analyze(_main.Vault.Credentials, DateTime.UtcNow);
+        HealthScore = r.Score;
+        Health.Clear();
+        foreach (var (issue, n) in r.Counts.Where(kv => kv.Value > 0))
+            Health.Add(new($"{n} · {Labels.HealthFilter(issue)}", Labels.HealthFilter(issue), issue is not (HealthIssue.Old or HealthIssue.ExpiringSoon)));
+        var s = _main.Settings.Current;
+        if (s.LastBackupUtc is not { } b || DateTime.UtcNow - b > TimeSpan.FromDays(30))
+            Health.Add(new(s.LastBackupUtc is null ? "Nunca se ha hecho una copia de seguridad" : "Última copia de seguridad hace más de 30 días", null, true));
+        if (s.AutoLockMinutes <= 0) Health.Add(new("Bloqueo automático desactivado", null, true));
+        if (Health.Count == 0) Health.Add(new("Sin problemas detectados", null, false));
+    }
+
+    [RelayCommand]
+    void OpenHealth(HealthRow row)
+    {
+        if (row.Filter is null) { _main.CurrentNav = row.Text.Contains("copia") ? NavPage.Backups : NavPage.Settings; return; }
+        _main.CurrentNav = NavPage.Credentials;
+        if (_main.CurrentPage is CredentialsViewModel c) c.Filter = row.Filter;
     }
 
     [RelayCommand] void Go(NavPage page) => _main.CurrentNav = page;

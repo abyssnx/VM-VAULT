@@ -30,12 +30,9 @@ public sealed partial class CredentialItemViewModel : ObservableObject
     public bool IsWeak => Model.PasswordStrength is <= (int)StrengthLevel.Weak;
     public int ReuseCount => _main.Vault.ReuseCount(Model);
     public bool IsExpired => Model.ExpiresUtc is { } e && e < DateTime.UtcNow;
-    public string? Warning => string.Join(" · ", new[]
-    {
-        IsWeak ? "Contraseña débil" : null,
-        ReuseCount > 0 ? $"Reutilizada en {ReuseCount} credencial(es)" : null,
-        IsExpired ? "Caducada" : null,
-    }.Where(s => s != null));
+    public IReadOnlyList<HealthIssue> Issues => _issues ??= VaultHealth.IssuesOf(Model, _main.Vault.Credentials, DateTime.UtcNow).ToList();
+    IReadOnlyList<HealthIssue>? _issues;
+    public string? Warning => string.Join(" · ", Issues.Select(i => i == HealthIssue.Reused ? $"Reutilizada en {ReuseCount} credencial(es)" : Labels.Health(i)));
 
     /// <summary>Visible only for a few seconds; cleared afterwards.</summary>
     [ObservableProperty] string? _revealed;
@@ -97,7 +94,7 @@ public sealed partial class CredentialsViewModel : ObservableObject, IRefreshabl
     readonly MainViewModel _main;
     List<CredentialItemViewModel> _all = new();
     public ObservableCollection<CredentialItemViewModel> Items { get; } = new();
-    public IReadOnlyList<string> Filters { get; } = ["Todas", "Favoritas", "Débiles", "Reutilizadas", "Caducadas"];
+    public IReadOnlyList<string> Filters { get; } = ["Todas", "Favoritas", .. Enum.GetValues<HealthIssue>().Select(Labels.HealthFilter)];
 
     [ObservableProperty] string _search = "";
     [ObservableProperty] string _filter = "Todas";
@@ -120,7 +117,8 @@ public sealed partial class CredentialsViewModel : ObservableObject, IRefreshabl
         Items.Clear();
         foreach (var c in _all.Where(c => Filter switch
                  {
-                     "Favoritas" => c.Favorite, "Débiles" => c.IsWeak, "Reutilizadas" => c.ReuseCount > 0, "Caducadas" => c.IsExpired, _ => true,
+                     "Todas" => true, "Favoritas" => c.Favorite,
+                     _ => c.Issues.Any(i => Labels.HealthFilter(i) == Filter),
                  })
                  .Where(c => t.Length == 0 || new[] { c.Title, c.User, c.MachineName, c.Type, c.Service, c.Model.Url }.Any(s => s?.Contains(t, StringComparison.CurrentCultureIgnoreCase) == true)))
             Items.Add(c);

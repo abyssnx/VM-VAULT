@@ -21,6 +21,19 @@ public static class Labels
         MachineState.Suspended => "Suspendida", MachineState.Missing => "No encontrada", _ => "Sin estado",
     };
 
+    public static string Health(HealthIssue i) => i switch
+    {
+        HealthIssue.Weak => "Contraseña débil", HealthIssue.Reused => "Reutilizada", HealthIssue.Expired => "Caducada",
+        HealthIssue.ExpiringSoon => "Caduca pronto", HealthIssue.NoPassword => "Sin contraseña", _ => "Sin cambiar en más de un año",
+    };
+
+    /// <summary>Plural label used by the Credenciales filter and the health report.</summary>
+    public static string HealthFilter(HealthIssue i) => i switch
+    {
+        HealthIssue.Weak => "Débiles", HealthIssue.Reused => "Reutilizadas", HealthIssue.Expired => "Caducadas",
+        HealthIssue.ExpiringSoon => "Caducan pronto", HealthIssue.NoPassword => "Sin contraseña", _ => "Sin cambiar en 1 año",
+    };
+
     public static string Hypervisor(HypervisorKind k) => k switch
     {
         HypervisorKind.VirtualBox => "VirtualBox", HypervisorKind.VMware => "VMware", HypervisorKind.HyperV => "Hyper-V", HypervisorKind.Wsl => "WSL", HypervisorKind.Docker => "Docker", _ => "Manual",

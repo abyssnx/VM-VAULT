@@ -163,6 +163,37 @@
                         </Border>
                         <Border Style="{StaticResource Card}" Margin="0,18,0,0">
                             <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" FontSize="22" FontWeight="SemiBold" ToolTip="Porcentaje de credenciales sin problemas">
+                                        <Run Text="{Binding HealthScore, Mode=OneWay}"/><Run Text=" %" FontSize="14"/>
+                                    </TextBlock>
+                                    <TextBlock Text="Salud de la bóveda" Style="{StaticResource H2}"/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="Calculado en local con la fortaleza y la huella de cada contraseña, sin descifrarlas."/>
+                                <ItemsControl ItemsSource="{Binding Health}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.OpenHealthCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="4,5" Cursor="Hand"
+                                                    AutomationProperties.Name="{Binding Text}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{DynamicResource SuccessBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Bad}" Value="True"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource WarningBrush}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Filter}" Value="Sin cambiar en 1 año"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource MutedBrush}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Filter}" Value="Caducan pronto"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource MutedBrush}"/></DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                            <StackPanel>
                                 <TextBlock Text="Hipervisores" Style="{StaticResource H2}"/>
                                 <ItemsControl ItemsSource="{Binding Hypervisors}">
                                     <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,2" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
