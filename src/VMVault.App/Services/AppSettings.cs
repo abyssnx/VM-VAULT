@@ -25,6 +25,8 @@ public sealed class AppSettings
     public double UiScale { get; set; } = 1.0;
     public string StartPage { get; set; } = "Dashboard";
     public List<string> HiddenNav { get; set; } = new();
+    /// <summary>Hypervisor modules the user switched off (HypervisorKind names): not queried, not shown.</summary>
+    public List<string> DisabledHypervisors { get; set; } = new();
     public string? VBoxManagePath { get; set; }
     public string? VmrunPath { get; set; }
     public List<string> VmwareSearchFolders { get; set; } = new();

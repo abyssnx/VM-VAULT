@@ -2,6 +2,7 @@
 
 ## Hecho
 - **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+- **0.4.0**: hipervisores como módulos activables y módulo Hyper-V.
 - **0.3.0**: interfaz personalizable y asistente de primer inicio.
 - **0.2.1**: color de marca propio, etiquetas de estado e hipervisor, textos guía y estados vacíos.
 - **0.2.0**: cierre de ventanas secundarias al bloquear, espera progresiva tras fallos de desbloqueo, actualización sobre 0.1.0 verificada, aviso de valores fuera de rango en Configuración, CI en GitHub Actions y búsqueda rápida Ctrl+K.
@@ -21,12 +22,14 @@
 ### P2
 14. Desbloqueo con Windows Hello / DPAPI como opción, manteniendo la contraseña maestra.
 15. Exportación de la documentación de una máquina a Markdown, sin contraseñas.
-16. Proveedor Hyper-V.
+16. ~~Proveedor Hyper-V~~ (0.4.0).
+17. Más módulos: Proxmox VE (API REST, token cifrado en la bóveda), VMware ESXi/vSphere, QEMU/KVM (libvirt), WSL2/Docker, GNS3/EVE-NG.
 
 ## Verificación pendiente
 | Qué | Cómo |
 |---|---|
 | Iniciar, apagar, suspender y abrir en VirtualBox | Con una VM desechable creada para la prueba, nunca con las tuyas sin permiso |
+| Hyper-V con VMs reales (inventario, acciones, IP) | Requiere añadir tu usuario a «Administradores de Hyper-V» |
 | VMware con una VM real (IP vía VMware Tools, snapshots, `.vmx` en carpeta propia) | VM de prueba o una tuya, con tu permiso |
 | Bloqueo al bloquear Windows (Win+L) y por inactividad | Prueba manual guiada |
 | Restaurar una copia y cambiar la contraseña maestra desde la interfaz | Script de UI Automation en modo portable |

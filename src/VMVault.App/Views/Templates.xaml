@@ -349,6 +349,18 @@
                 <ComboBox ItemsSource="{Binding StartPages}" SelectedValuePath="Page" DisplayMemberPath="Title" SelectedValue="{Binding StartPage}" AutomationProperties.Name="Página al desbloquear"/>
                 <TextBlock Text="Vista de las máquinas" Style="{StaticResource Label}" Margin="0,12,0,0"/>
                 <ComboBox ItemsSource="{Binding Views}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding MachinesView}" AutomationProperties.Name="Vista de las máquinas"/>
+                <TextBlock Text="Hipervisores que usas" Style="{StaticResource Label}" Margin="0,12,0,2"/>
+                <ItemsControl ItemsSource="{Binding Modules}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Title}"
+                                      ToolTip="Desactivado: no se consulta y se ocultan sus máquinas y su apartado. Los datos se conservan.">
+                                <TextBlock><Run Text="{Binding Title, Mode=OneWay}"/><Run Text=" " /><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}" FontSize="11"/></TextBlock>
+                            </CheckBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <TextBlock Text="Secciones de la barra lateral" Style="{StaticResource Label}" Margin="0,12,0,2"/>
                 <ItemsControl ItemsSource="{Binding NavToggles}">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>

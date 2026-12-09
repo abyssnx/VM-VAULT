@@ -2,6 +2,10 @@
 
 VM Vault es un gestor de secretos local. Este documento describe qué protege, cómo y qué no puede proteger. **La aplicación no ha sido auditada por terceros.**
 
+## Hyper-V y PowerShell
+
+El módulo Hyper-V ejecuta `powershell.exe` con scripts constantes. El único valor que se interpola es el identificador de la máquina, después de validarlo como GUID, así que ni los nombres ni las rutas de las VM llegan al analizador de PowerShell. Hay una prueba con un identificador malicioso.
+
 ## Modelo de amenazas
 
 | Amenaza | ¿Protegido? | Cómo |

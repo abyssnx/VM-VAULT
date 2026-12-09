@@ -204,3 +204,48 @@ public class VirtualBoxIntegrationTests
         Assert.All(vms, v => Assert.False(string.IsNullOrEmpty(v.ExternalId)));
     }
 }
+
+public class HyperVTests
+{
+    const string Json = """
+        [{"Id":"6f1e2a3b-0000-4c1d-9e2f-112233445566","Name":"DC01 ñ","State":"Saved","Cpus":2,"MemoryMb":4096,"Path":"C:\\Hyper-V\\DC01","Generation":2,
+          "Adapters":[{"Name":"Red","Switch":"Lab","Mac":"00155D010203","Ips":["10.0.0.5","fe80::1"]}],
+          "Disks":[{"Controller":"SCSI 0:0","Path":"C:\\Hyper-V\\DC01\\dc01.vhdx"}],"Snapshots":["base"]}]
+        """;
+
+    [Fact]
+    public void ParsesGetVmJson()
+    {
+        var vm = Assert.Single(HyperVProvider.ParseVms(Json));
+        Assert.Equal(HypervisorKind.HyperV, vm.Hypervisor);
+        Assert.Equal("DC01 ñ", vm.Info.Name);
+        Assert.Equal(MachineState.Suspended, vm.State);
+        Assert.Equal("00:15:5D:01:02:03", vm.Info.Adapters[0].Mac);
+        Assert.Equal(["10.0.0.5"], vm.Info.IpAddresses);
+        Assert.Equal(["base"], vm.Info.Snapshots);
+        Assert.Equal(4096, vm.Info.MemoryMb);
+    }
+
+    [Fact]
+    public void EmptyAndSingleObjectOutput()
+    {
+        Assert.Empty(HyperVProvider.ParseVms("[]"));
+        Assert.Empty(HyperVProvider.ParseVms(""));
+        Assert.Single(HyperVProvider.ParseVms("""{"Id":"6f1e2a3b-0000-4c1d-9e2f-112233445566","Name":"x","State":"Running"}"""));
+    }
+
+    [Fact]
+    public async Task ActionsOnlyInterpolateAParsedGuid()
+    {
+        var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+        var hv = new HyperVProvider(runner);
+        var evil = new Machine { Hypervisor = HypervisorKind.HyperV, ExternalId = @"x'; Remove-Item C: -Recurse; '" };
+        await Assert.ThrowsAsync<HypervisorException>(() => hv.ExecuteAsync(evil, MachineAction.Start));
+        Assert.Null(await hv.RefreshAsync(evil));
+        Assert.Empty(runner.Calls);
+
+        var ok = new Machine { Hypervisor = HypervisorKind.HyperV, ExternalId = "6F1E2A3B-0000-4C1D-9E2F-112233445566" };
+        await hv.ExecuteAsync(ok, MachineAction.Suspend);
+        Assert.EndsWith("Get-VM -Id '6f1e2a3b-0000-4c1d-9e2f-112233445566'|Save-VM -Confirm:$false", runner.Calls[0][^1]);
+    }
+}

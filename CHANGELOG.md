@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.4.0] - 2026-12-09
+
+### Añadido
+- **Hipervisores como módulos activables** (Configuración → Personalización y asistente): cada hipervisor se puede desactivar. Un módulo desactivado no se consulta y se ocultan su apartado y sus máquinas; las fichas y credenciales se conservan.
+- **Módulo Hyper-V** mediante el módulo oficial de PowerShell (`Get-VM`, `Start-VM`, `Stop-VM`, `Save-VM`) y `vmconnect` para la consola. Requiere pertenecer al grupo local «Administradores de Hyper-V»; si no, se indica en el inicio.
+
 ## [0.3.0] - 2026-12-09
 
 ### Añadido

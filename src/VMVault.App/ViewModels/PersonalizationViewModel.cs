@@ -23,6 +23,26 @@ public sealed partial class PersonalizationViewModel : ObservableObject
         }
     }
 
+    /// <summary>Switches a hypervisor module on or off: off means it is not queried and its pages and machines are hidden (data is kept).</summary>
+    public sealed partial class ModuleToggle(PersonalizationViewModel owner, VMVault.Core.Abstractions.IHypervisorProvider p) : ObservableObject
+    {
+        public string Title => p.DisplayName;
+        public string Detail => owner._main.Inventory.Status.TryGetValue(p.Kind, out var st)
+            ? st.Installed ? "detectado" : "no detectado" : "";
+        public bool Enabled
+        {
+            get => owner._main.Inventory.IsEnabled(p.Kind);
+            set
+            {
+                owner.S.DisabledHypervisors.Remove(p.Kind.ToString());
+                if (!value) owner.S.DisabledHypervisors.Add(p.Kind.ToString());
+                owner.Save();
+                OnPropertyChanged();
+                if (value) _ = owner._main.RefreshInventory();
+            }
+        }
+    }
+
     readonly MainViewModel _main;
     internal AppSettings S => _main.Settings.Current;
 
@@ -30,6 +50,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     {
         _main = main;
         NavToggles = main.Nav.Where(n => n.CanHide).Select(n => new NavToggle(this, n)).ToList();
+        Modules = main.Inventory.Providers.Select(p => new ModuleToggle(this, p)).ToList();
     }
 
     public IReadOnlyList<Preset> Presets { get; } =
@@ -46,6 +67,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     public IReadOnlyList<KeyValuePair<string, string>> Views { get; } = [new("Table", "Tabla"), new("Cards", "Tarjetas")];
     public IReadOnlyList<NavItem> StartPages => _main.Nav;
     public IReadOnlyList<NavToggle> NavToggles { get; }
+    public IReadOnlyList<ModuleToggle> Modules { get; }
 
     public string Theme { get => S.Theme; set { S.Theme = value; Save(); App.ApplyTheme(value); OnPropertyChanged(); } }
     public string Accent { get => S.Accent; set { S.Accent = value; Save(); App.ApplyAppearance(); OnPropertyChanged(); } }

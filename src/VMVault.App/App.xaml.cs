@@ -73,6 +73,7 @@ public partial class App : Application
         s.AddSingleton<Func<HypervisorOptions>>(sp => () => sp.GetRequiredService<SettingsService>().Current.ToHypervisorOptions());
         s.AddSingleton<IHypervisorProvider, VirtualBoxProvider>();
         s.AddSingleton<IHypervisorProvider, VmwareProvider>();
+        s.AddSingleton<IHypervisorProvider, HyperVProvider>();
         s.AddSingleton<InventoryService>();
         s.AddSingleton<MainViewModel>();
         return s.BuildServiceProvider();

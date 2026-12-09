@@ -7,12 +7,17 @@ using VMVault.Core.Model;
 
 namespace VMVault.App.ViewModels;
 
-public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, Manual, Credentials, Favorites, Categories, Backups, Settings }
+public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, HyperV, Manual, Credentials, Favorites, Categories, Backups, Settings }
 
 public sealed record NavItem(NavPage Page, string Glyph, string Title, bool SectionStart = false)
 {
     /// <summary>Pages the user may hide from the sidebar (Inicio, Todas las máquinas and Configuración always stay).</summary>
-    public bool CanHide => Page is not (NavPage.Dashboard or NavPage.AllMachines or NavPage.Settings);
+    public bool CanHide => Page is not (NavPage.Dashboard or NavPage.AllMachines or NavPage.Settings) && Hypervisor is null;
+    /// <summary>Set for the per-hypervisor pages, which follow the module switch instead of the sidebar toggle.</summary>
+    public HypervisorKind? Hypervisor => Page switch
+    {
+        NavPage.VMware => HypervisorKind.VMware, NavPage.VirtualBox => HypervisorKind.VirtualBox, NavPage.HyperV => HypervisorKind.HyperV, _ => null,
+    };
 }
 
 public sealed partial class MainViewModel : ObservableObject
@@ -30,6 +35,7 @@ public sealed partial class MainViewModel : ObservableObject
         new(NavPage.AllMachines, "", "Todas las máquinas", true),
         new(NavPage.VMware, "", "VMware"),
         new(NavPage.VirtualBox, "", "VirtualBox"),
+        new(NavPage.HyperV, "", "Hyper-V"),
         new(NavPage.Manual, "", "Máquinas manuales"),
         new(NavPage.Credentials, "", "Credenciales", true),
         new(NavPage.Favorites, "", "Favoritos"),
@@ -80,6 +86,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             pendingSeparator |= n.SectionStart;
             if (n.CanHide && hidden.Contains(n.Page.ToString())) continue;
+            if (n.Hypervisor is { } k && !Inventory.IsEnabled(k)) continue;
             VisibleNav.Add(n with { SectionStart = pendingSeparator });
             pendingSeparator = false;
         }
@@ -112,9 +119,10 @@ public sealed partial class MainViewModel : ObservableObject
         CurrentPage = page switch
         {
             NavPage.Dashboard => new DashboardViewModel(this),
-            NavPage.AllMachines => new MachinesViewModel(this, "Todas las máquinas", _ => true),
+            NavPage.AllMachines => new MachinesViewModel(this, "Todas las máquinas", m => m.Hypervisor == HypervisorKind.Manual || Inventory.IsEnabled(m.Hypervisor)),
             NavPage.VMware => new MachinesViewModel(this, "VMware Workstation", m => m.Hypervisor == HypervisorKind.VMware),
             NavPage.VirtualBox => new MachinesViewModel(this, "Oracle VirtualBox", m => m.Hypervisor == HypervisorKind.VirtualBox),
+            NavPage.HyperV => new MachinesViewModel(this, "Microsoft Hyper-V", m => m.Hypervisor == HypervisorKind.HyperV),
             NavPage.Manual => new MachinesViewModel(this, "Máquinas manuales", m => m.Hypervisor == HypervisorKind.Manual, allowAdd: true),
             NavPage.Favorites => new MachinesViewModel(this, "Favoritos", m => m.Favorite || Vault.Credentials.Any(c => c.MachineId == m.Id && c.Favorite)),
             NavPage.Credentials => new CredentialsViewModel(this),

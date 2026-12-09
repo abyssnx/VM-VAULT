@@ -46,7 +46,7 @@ public sealed partial class DashboardViewModel : ObservableObject, IRefreshable
         foreach (var m in ms.OrderByDescending(m => m.LastUsedUtc ?? DateTime.MinValue).ThenByDescending(m => m.State == MachineState.Running).Take(6))
             Recent.Add(new MachineRowViewModel(_main, m));
         Hypervisors.Clear();
-        foreach (var p in _main.Inventory.Providers)
+        foreach (var p in _main.Inventory.Enabled)
             Hypervisors.Add(_main.Inventory.Status.TryGetValue(p.Kind, out var s)
                 ? s.Installed ? $"{p.DisplayName} {s.Version} — detectado" : $"{p.DisplayName} — {s.Message}"
                 : $"{p.DisplayName} — pendiente de detección");
@@ -241,7 +241,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _main = main;
         foreach (var f in S.VmwareSearchFolders) Folders.Add(f);
         Tools = ConnectionLauncher.Describe();
-        Hypervisors = string.Join("\n", _main.Inventory.Providers.Select(p =>
+        Hypervisors = string.Join("\n", _main.Inventory.Enabled.Select(p =>
             _main.Inventory.Status.TryGetValue(p.Kind, out var st) && st.Installed ? $"{p.DisplayName} {st.Version}: {st.ToolPath}" : $"{p.DisplayName}: no detectado"));
     }
 

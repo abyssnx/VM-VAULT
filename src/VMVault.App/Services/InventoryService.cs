@@ -4,16 +4,19 @@ using VMVault.Core.Model;
 
 namespace VMVault.App.Services;
 
-public sealed class InventoryService(IEnumerable<IHypervisorProvider> providers, VaultService vault)
+public sealed class InventoryService(IEnumerable<IHypervisorProvider> providers, VaultService vault, SettingsService settings)
 {
     public IReadOnlyList<IHypervisorProvider> Providers { get; } = providers.ToList();
+    /// <summary>Providers whose module is switched on in Configuración (all of them by default).</summary>
+    public IEnumerable<IHypervisorProvider> Enabled => Providers.Where(p => IsEnabled(p.Kind));
+    public bool IsEnabled(HypervisorKind kind) => !settings.Current.DisabledHypervisors.Contains(kind.ToString());
     public Dictionary<HypervisorKind, HypervisorStatus> Status { get; } = new();
 
     public IHypervisorProvider? For(HypervisorKind kind) => Providers.FirstOrDefault(p => p.Kind == kind);
 
     public async Task DetectAsync(CancellationToken ct = default)
     {
-        foreach (var p in Providers)
+        foreach (var p in Enabled)
         {
             try { Status[p.Kind] = await p.DetectAsync(ct); }
             catch (HypervisorException ex) { Status[p.Kind] = new(false, null, null, ex.Message); }
@@ -25,7 +28,7 @@ public sealed class InventoryService(IEnumerable<IHypervisorProvider> providers,
     {
         await DetectAsync(ct);
         var summary = new List<string>();
-        foreach (var p in Providers)
+        foreach (var p in Enabled)
         {
             if (!Status.TryGetValue(p.Kind, out var st) || !st.Installed) continue;
             try
