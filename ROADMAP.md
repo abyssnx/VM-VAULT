@@ -2,6 +2,7 @@
 
 ## Hecho
 - **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+- **0.3.0**: interfaz personalizable y asistente de primer inicio.
 - **0.2.1**: color de marca propio, etiquetas de estado e hipervisor, textos guía y estados vacíos.
 - **0.2.0**: cierre de ventanas secundarias al bloquear, espera progresiva tras fallos de desbloqueo, actualización sobre 0.1.0 verificada, aviso de valores fuera de rango en Configuración, CI en GitHub Actions y búsqueda rápida Ctrl+K.
 

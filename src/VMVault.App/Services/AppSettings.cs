@@ -18,6 +18,13 @@ public sealed class AppSettings
     public bool StartMinimized { get; set; }
     public bool RefreshInventoryOnUnlock { get; set; } = true;
     public string MachinesView { get; set; } = "Table";
+    // ---- personalization (first-run assistant and Configuración → Personalización) ----
+    public bool PersonalizationDone { get; set; }
+    public string Accent { get; set; } = "Blue";
+    public string Density { get; set; } = "Normal";
+    public double UiScale { get; set; } = 1.0;
+    public string StartPage { get; set; } = "Dashboard";
+    public List<string> HiddenNav { get; set; } = new();
     public string? VBoxManagePath { get; set; }
     public string? VmrunPath { get; set; }
     public List<string> VmwareSearchFolders { get; set; } = new();

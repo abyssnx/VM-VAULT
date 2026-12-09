@@ -8,21 +8,8 @@
     <SolidColorBrush x:Key="SelectedBrush" Color="#22304A"/>
     <SolidColorBrush x:Key="TextBrush" Color="#E6EDF3"/>
     <SolidColorBrush x:Key="MutedBrush" Color="#8B98A8"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#4C8DF6"/>
     <SolidColorBrush x:Key="SuccessBrush" Color="#2EB872"/>
     <SolidColorBrush x:Key="WarningBrush" Color="#E5A13A"/>
     <SolidColorBrush x:Key="DangerBrush" Color="#E5534B"/>
     <SolidColorBrush x:Key="ChipBrush" Color="#25303D"/>
-    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#93C5FD"/>
-    <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#93C5FD"/>
-    <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#60A5FA"/>
-    <!-- Focused text box underline in the brand accent (copy of the Fluent brush with another color). -->
-    <LinearGradientBrush x:Key="TextControlBorderBrushFocused" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
-        <LinearGradientBrush.RelativeTransform><ScaleTransform ScaleY="-1" CenterY="0.5"/></LinearGradientBrush.RelativeTransform>
-        <GradientStop Offset="1" Color="#3B82F6"/><GradientStop Offset="1" Color="#12FFFFFF"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="TextControlElevationBorderFocusedBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
-        <LinearGradientBrush.RelativeTransform><ScaleTransform ScaleY="-1" CenterY="0.5"/></LinearGradientBrush.RelativeTransform>
-        <GradientStop Offset="1" Color="#3B82F6"/><GradientStop Offset="1" Color="#12FFFFFF"/>
-    </LinearGradientBrush>
 </ResourceDictionary>

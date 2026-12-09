@@ -9,7 +9,11 @@ namespace VMVault.App.ViewModels;
 
 public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, Manual, Credentials, Favorites, Categories, Backups, Settings }
 
-public sealed record NavItem(NavPage Page, string Glyph, string Title, bool SectionStart = false);
+public sealed record NavItem(NavPage Page, string Glyph, string Title, bool SectionStart = false)
+{
+    /// <summary>Pages the user may hide from the sidebar (Inicio, Todas las máquinas and Configuración always stay).</summary>
+    public bool CanHide => Page is not (NavPage.Dashboard or NavPage.AllMachines or NavPage.Settings);
+}
 
 public sealed partial class MainViewModel : ObservableObject
 {
@@ -51,6 +55,8 @@ public sealed partial class MainViewModel : ObservableObject
         clipboard.Notice += Notify;
         vault.Unlocked += OnUnlocked;
         vault.Locked += () => { CurrentPage = null; _back.Clear(); };
+        settings.Changed += ApplyLayout;
+        ApplyLayout();
         if (vault.IsUnlocked) OnUnlocked(); // created after the first unlock
     }
 
@@ -61,9 +67,32 @@ public sealed partial class MainViewModel : ObservableObject
         _toastTimer.Start();
     }
 
+    public ObservableCollection<NavItem> VisibleNav { get; } = new();
+    public double UiScale => Math.Clamp(Settings.Current.UiScale, 0.8, 1.5);
+
+    /// <summary>Rebuilds the sidebar from the personalization settings; a hidden group's separator moves to its first visible item.</summary>
+    void ApplyLayout()
+    {
+        var hidden = Settings.Current.HiddenNav;
+        VisibleNav.Clear();
+        bool pendingSeparator = false;
+        foreach (var n in Nav)
+        {
+            pendingSeparator |= n.SectionStart;
+            if (n.CanHide && hidden.Contains(n.Page.ToString())) continue;
+            VisibleNav.Add(n with { SectionStart = pendingSeparator });
+            pendingSeparator = false;
+        }
+        OnPropertyChanged(nameof(UiScale));
+        OnPropertyChanged(nameof(CurrentNav)); // rebuilding the list cleared the sidebar selection
+    }
+
+    public NavPage StartPage =>
+        Enum.TryParse<NavPage>(Settings.Current.StartPage, out var p) && VisibleNav.Any(n => n.Page == p) ? p : NavPage.Dashboard;
+
     async void OnUnlocked()
     {
-        Navigate(NavPage.Dashboard);
+        Navigate(StartPage);
         try
         {
             if (await Backups.AutoBackupIfDueAsync() is { } file) Notify($"Copia automática creada: {System.IO.Path.GetFileName(file)}");

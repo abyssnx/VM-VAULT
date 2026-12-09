@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.3.0] - 2026-12-09
+
+### Añadido
+- **Interfaz personalizable** (Configuración → Personalización): tema, color de acento (7 colores o el de Windows), densidad normal o compacta, tamaño de la interfaz (90–125 %), página al desbloquear, vista de máquinas (tabla o tarjetas) y secciones visibles de la barra lateral. Los cambios se aplican al momento.
+- **Asistente de primer inicio** con tres estilos de partida (Panel general, Técnico y Credenciales primero). Se muestra una vez tras desbloquear y puede abrirse de nuevo desde Configuración.
+
 ## [0.2.1] - 2026-12-09
 
 ### Cambiado

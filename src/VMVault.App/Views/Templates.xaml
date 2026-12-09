@@ -14,7 +14,7 @@
 
     <!-- Credential row with quick copy -->
     <DataTemplate x:Key="CredentialRow" DataType="{x:Type vm:CredentialItemViewModel}">
-        <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,0,8">
+        <Border Style="{StaticResource Card}" Padding="{DynamicResource ListItemPadding}" Margin="0,0,0,8">
             <Border.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Copiar usuario" Command="{Binding CopyUserCommand}"/>
@@ -203,7 +203,7 @@
 
             <Grid>
                 <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                          GridLinesVisibility="None" SelectionMode="Single" CanUserResizeRows="False" RowHeight="40" Margin="0,0,0,20"
+                          GridLinesVisibility="None" SelectionMode="Single" CanUserResizeRows="False" RowHeight="{DynamicResource RowHeight}" Margin="0,0,0,20"
                           Visibility="{Binding CardView, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
                     <DataGrid.InputBindings>
                         <MouseBinding Gesture="LeftDoubleClick" Command="{Binding Selected.OpenCommand}"/>
@@ -295,6 +295,67 @@
                 </ScrollViewer>
             </Grid>
         </DockPanel>
+    </DataTemplate>
+
+    <!-- ===================== Personalization (Configuración and first-run assistant) ===================== -->
+    <DataTemplate DataType="{x:Type vm:PersonalizationViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Tema" Style="{StaticResource Label}"/>
+                <ComboBox ItemsSource="{Binding Themes}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Theme}" AutomationProperties.Name="Tema"/>
+                <TextBlock Text="Color de acento" Style="{StaticResource Label}" Margin="0,12,0,4"/>
+                <ListBox ItemsSource="{Binding Accents}" SelectedValuePath="Key" SelectedValue="{Binding Accent}" BorderThickness="0" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Color de acento">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                            <Setter Property="ToolTip" Value="{Binding Name}"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Ring" Width="34" Height="34" CornerRadius="17" Margin="0,0,6,6" BorderThickness="2" BorderBrush="Transparent">
+                                            <Grid>
+                                                <Ellipse Width="24" Height="24" Fill="{Binding Swatch}"/>
+                                                <TextBlock x:Name="Win" Text="W" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource TextBrush}"/></Trigger>
+                                            <DataTrigger Binding="{Binding Key}" Value="Windows"><Setter TargetName="Win" Property="Visibility" Value="Visible"/></DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Densidad" Style="{StaticResource Label}"/>
+                        <ComboBox ItemsSource="{Binding Densities}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Density}" AutomationProperties.Name="Densidad"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Tamaño de la interfaz" Style="{StaticResource Label}"/>
+                        <ComboBox ItemsSource="{Binding Scales}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding UiScale}" AutomationProperties.Name="Tamaño de la interfaz"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Página al desbloquear" Style="{StaticResource Label}"/>
+                <ComboBox ItemsSource="{Binding StartPages}" SelectedValuePath="Page" DisplayMemberPath="Title" SelectedValue="{Binding StartPage}" AutomationProperties.Name="Página al desbloquear"/>
+                <TextBlock Text="Vista de las máquinas" Style="{StaticResource Label}" Margin="0,12,0,0"/>
+                <ComboBox ItemsSource="{Binding Views}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding MachinesView}" AutomationProperties.Name="Vista de las máquinas"/>
+                <TextBlock Text="Secciones de la barra lateral" Style="{StaticResource Label}" Margin="0,12,0,2"/>
+                <ItemsControl ItemsSource="{Binding NavToggles}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Title}" IsChecked="{Binding Visible}"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
     </DataTemplate>
 
     <!-- ===================== Machine detail ===================== -->
@@ -612,12 +673,21 @@
 
                 <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                     <StackPanel>
-                        <TextBlock Text="Apariencia e integración con Windows" Style="{StaticResource H2}"/>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Tema" VerticalAlignment="Center" Width="60"/>
-                            <ComboBox ItemsSource="{Binding Themes}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Theme}" Width="160"/>
-                        </StackPanel>
-                        <CheckBox Content="Minimizar y cerrar al área de notificación" IsChecked="{Binding MinimizeToTray}" Margin="0,10,0,0"/>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="Abrir el asistente…" Command="{Binding OpenAssistantCommand}" VerticalAlignment="Top"/>
+                            <StackPanel>
+                                <TextBlock Text="Personalización" Style="{StaticResource H2}"/>
+                                <TextBlock Style="{StaticResource Muted}" Text="Los cambios se aplican al momento."/>
+                            </StackPanel>
+                        </DockPanel>
+                        <ContentControl Content="{Binding Personalization}" Focusable="False"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Integración con Windows" Style="{StaticResource H2}"/>
+                        <CheckBox Content="Minimizar y cerrar al área de notificación" IsChecked="{Binding MinimizeToTray}"/>
                         <CheckBox Content="Iniciar con Windows" IsChecked="{Binding StartWithWindows}"/>
                         <CheckBox Content="Iniciar minimizado" IsChecked="{Binding StartMinimized}"/>
                     </StackPanel>

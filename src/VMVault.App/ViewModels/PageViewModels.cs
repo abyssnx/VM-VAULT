@@ -245,14 +245,16 @@ public sealed partial class SettingsViewModel : ObservableObject
             _main.Inventory.Status.TryGetValue(p.Kind, out var st) && st.Installed ? $"{p.DisplayName} {st.Version}: {st.ToolPath}" : $"{p.DisplayName}: no detectado"));
     }
 
-    public IReadOnlyList<KeyValuePair<string, string>> Themes { get; } = [new("Dark", "Oscuro"), new("Light", "Claro")];
     public ObservableCollection<string> Folders { get; } = new();
     public string Tools { get; }
     public string Hypervisors { get; }
     public string DataDir => _main.Paths.DataDir + (_main.Paths.Portable ? " (modo portable)" : "");
     public string Version => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "";
 
-    public string Theme { get => S.Theme; set { S.Theme = value; Save(); App.ApplyTheme(value); } }
+    public PersonalizationViewModel Personalization => _personalization ??= new(_main);
+    PersonalizationViewModel? _personalization;
+
+    [RelayCommand] void OpenAssistant() => Views.PersonalizeWindow.ShowFor(_main);
     public int AutoLockMinutes { get => S.AutoLockMinutes; set { S.AutoLockMinutes = Clamp(value, 0, 1440); Save(); } }
     public bool LockOnSessionLock { get => S.LockOnSessionLock; set { S.LockOnSessionLock = value; Save(); } }
     public bool LockOnMinimize { get => S.LockOnMinimize; set { S.LockOnMinimize = value; Save(); } }

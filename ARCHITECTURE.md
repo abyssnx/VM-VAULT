@@ -25,6 +25,7 @@ Dependencias entre capas: `App → Infrastructure, Hypervisors, Security, Core`;
 | SQLite con registros JSON cifrados uno a uno, en lugar de cifrar columnas | Protege también los metadatos (nombres, IPs, usuarios); la búsqueda se hace en memoria tras desbloquear, suficiente para cientos o miles de máquinas |
 | Formato propio en lugar de KDBX | KDBX no modela máquinas ni inventario; se reutilizan primitivas estándar (Argon2id, AES-GCM, HKDF, HMAC) sin criptografía propia. Ver SECURITY.md |
 | Konscious Argon2 (gestionado) | Sin binarios nativos; validado con el vector de RFC 9106 en las pruebas |
+| Apariencia generada en tiempo de ejecución (`Services/Appearance.cs`) | El color de acento sustituye los pinceles de acento del tema Fluent (que si no siguen el color de Windows); densidad y tamaño son recursos dinámicos. Las preferencias viven en `settings.json`, nunca en la bóveda |
 | Proveedores de hipervisor tras `IHypervisorProvider` | Añadir Hyper-V, Proxmox u otros es implementar una clase y registrarla en `App.ConfigureServices` |
 | Datos detectados (`Machine.Detected`) separados de los manuales | La actualización del inventario solo reescribe `Detected`, estado, id externo, ruta y fecha de visto |
 | `NotifyIcon` de WinForms para la bandeja | Única API soportada para el área de notificación desde WPF sin dependencias extra |

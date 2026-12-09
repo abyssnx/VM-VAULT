@@ -87,6 +87,20 @@ public partial class App : Application
         var palette = dicts.FirstOrDefault(d => d.Source?.OriginalString is "Themes/Dark.xaml" or "Themes/Light.xaml");
         var next = new ResourceDictionary { Source = new Uri(light ? "Themes/Light.xaml" : "Themes/Dark.xaml", UriKind.Relative) };
         if (palette != null) dicts[dicts.IndexOf(palette)] = next; else dicts.Add(next);
+        ApplyAppearance();
+    }
+
+    static ResourceDictionary? _accentDict, _densityDict;
+
+    /// <summary>Applies accent and density from the settings (theme-dependent, so also re-run after a theme change).</summary>
+    public static void ApplyAppearance()
+    {
+        var s = Services.GetRequiredService<SettingsService>().Current;
+        var dicts = Current.Resources.MergedDictionaries;
+        if (_accentDict != null) dicts.Remove(_accentDict);
+        if (_densityDict != null) dicts.Remove(_densityDict);
+        dicts.Add(_accentDict = Appearance.BuildAccent(s.Accent, s.Theme == "Light"));
+        dicts.Add(_densityDict = Appearance.BuildDensity(s.Density));
     }
 
     void ShowUnlock(bool startHidden = false)
@@ -119,6 +133,8 @@ public partial class App : Application
             _main.Closed += (_, _) => _main = null;
         }
         _main.ShowFromTray();
+        if (!Services.GetRequiredService<SettingsService>().Current.PersonalizationDone)
+            Dispatcher.BeginInvoke(() => PersonalizeWindow.ShowFor(Services.GetRequiredService<MainViewModel>()), DispatcherPriority.ApplicationIdle);
     }
 
     public void ExitApp()

@@ -2,7 +2,7 @@
 
 Aplicación de escritorio para Windows 10/11 que centraliza el inventario, la documentación y las credenciales de las máquinas virtuales de laboratorio (VMware Workstation y Oracle VirtualBox). Funciona 100 % en local: sin nube, sin telemetría y sin cuentas.
 
-## Funcionalidades (v0.1.0)
+## Funcionalidades
 
 - **Bóveda cifrada**: contraseña maestra, Argon2id + AES-256-GCM, todo el contenido cifrado (no solo las contraseñas). Ver [SECURITY.md](SECURITY.md).
 - **Inventario automático**: detección de VirtualBox (VBoxManage) y VMware Workstation (vmrun + archivos `.vmx`), con CPU, RAM, discos, adaptadores, MAC, IP (si hay Guest Additions / VMware Tools) y snapshots.
@@ -16,6 +16,7 @@ Aplicación de escritorio para Windows 10/11 que centraliza el inventario, la do
 - **Conexiones rápidas** SSH (OpenSSH / Windows Terminal), RDP (mstsc) y web. Las contraseñas nunca se pasan por línea de comandos.
 - **Copias de seguridad cifradas** manuales y automáticas con rotación, verificación de integridad y restauración segura (siempre guarda antes la bóveda actual). Importación CSV con advertencias.
 - Bloqueo manual (Ctrl+L), por inactividad, al bloquear Windows y opcionalmente al minimizar.
+- **Interfaz personalizable**: asistente en el primer inicio con estilos de partida; tema, color de acento, densidad, tamaño, página inicial, vista de máquinas y secciones de la barra lateral.
 - Tema oscuro y claro, icono en el área de notificación, arranque con Windows opcional, instancia única.
 - Instalador por usuario (sin administrador) y versión portable.
 

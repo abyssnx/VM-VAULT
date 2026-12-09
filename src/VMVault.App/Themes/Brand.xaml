@@ -1,71 +1,14 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
     <!-- Theme-independent brand resources. Palette (Dark/Light) dictionaries are swapped at runtime. -->
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
-    <!-- Brand accent: overrides the Windows accent the Fluent theme would otherwise use (buttons, checkboxes, toggles). -->
-    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="AccentFillColorSelectedTextBackgroundBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="AccentButtonBackground" Color="#2563EB"/>
-    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="AccentButtonForeground" Color="White"/>
-    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White"/>
-    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#D0FFFFFF"/>
-    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="White"/>
-    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#D0FFFFFF"/>
-    <!-- Same brand accent for the control-specific Fluent brushes (they are resolved once, not from the brushes above). -->
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#2563EB"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="#2563EB"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#2563EB"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ListViewItemPillFillBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="DatePickerBorderBrushFocused" Color="#2563EB"/>
-    <SolidColorBrush x:Key="DatePickerFocusedBorderBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ProgressBarForeground" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="TextControlFocusedBorderBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2563EB"/>
-    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2563EB"/>
-    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#2563EB"/>
-    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#2563EB"/>
-    <SolidColorBrush x:Key="SliderThumbBackground" Color="#2563EB"/>
-    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#2563EB"/>
-    <SolidColorBrush x:Key="TreeViewItemSelectionIndicatorForeground" Color="#2563EB"/>
-    <SolidColorBrush x:Key="CalendarViewSelectedBackground" Color="#2563EB"/>
-    <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="CalendarViewTodayBackground" Color="#2563EB"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="RadioButtonCheckOuterEllipseCheckedFillPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="RadioButtonCheckOuterEllipseCheckedFillPressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="RadioButtonCheckOuterEllipseCheckedStrokePressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White"/>
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White"/>
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White"/>
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="White"/>
-    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="White"/>
-    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="White"/>
-    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="White"/>
+    <!-- Accent and density brushes are built at runtime (Services/Appearance.cs); these are the Normal-density defaults. -->
+    <sys:Double x:Key="RowHeight">40</sys:Double>
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <Thickness x:Key="ListItemPadding">14,10,14,10</Thickness>
 
     <!-- Original VM Vault logo: shield + stacked virtual machines + keyhole -->
     <DrawingImage x:Key="Logo">
@@ -123,7 +66,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="16"/>
+        <Setter Property="Padding" Value="{DynamicResource CardPadding}"/>
     </Style>
 
     <Style x:Key="StatValue" TargetType="TextBlock">

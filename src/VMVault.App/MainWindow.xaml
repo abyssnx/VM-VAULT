@@ -10,6 +10,7 @@
         <KeyBinding Key="Back" Modifiers="Alt" Command="{Binding BackCommand}"/>
     </Window.InputBindings>
     <Grid>
+        <Grid.LayoutTransform><ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}"/></Grid.LayoutTransform>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="236"/>
             <ColumnDefinition/>
@@ -39,7 +40,7 @@
                     </DockPanel>
                 </Border>
 
-                <ListBox ItemsSource="{Binding Nav}" SelectedValuePath="Page" SelectedValue="{Binding CurrentNav}"
+                <ListBox ItemsSource="{Binding VisibleNav}" Validation.ErrorTemplate="{x:Null}" SelectedValuePath="Page" SelectedValue="{Binding CurrentNav}"
                          Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
