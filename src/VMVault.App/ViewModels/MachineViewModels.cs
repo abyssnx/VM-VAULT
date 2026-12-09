@@ -84,6 +84,7 @@ public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
     }
 
     public int Count => Items.Count;
+    public string CountText => Count == 1 ? "1 máquina" : $"{Count} máquinas";
 
     public void Refresh()
     {
@@ -102,6 +103,7 @@ public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
         Items.Clear();
         foreach (var r in _all.Where(r => MatchesState(r.Model) && terms.All(t => Matches(r.Model, t)))) Items.Add(r);
         OnPropertyChanged(nameof(Count));
+        OnPropertyChanged(nameof(CountText));
     }
 
     bool MatchesState(Machine m) => StateFilter switch
@@ -200,6 +202,7 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     public bool IsMissing => M.State == MachineState.Missing;
     public bool IsManual => M.IsManual;
     public string TargetHost => M.PrimaryIp ?? M.Hostname ?? "";
+    public string Subtitle => string.Join(" · ", new[] { HypervisorText, StateText, TargetHost }.Where(s => s.Length > 0));
 
     void LoadCredentials()
     {
@@ -213,7 +216,7 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
         LoadCredentials();
         Row.Changed();
         foreach (var p in new[] { nameof(Title), nameof(StateText), nameof(DetectedIps), nameof(Cpu), nameof(Memory), nameof(Disks), nameof(Adapters),
-                     nameof(Snapshots), nameof(CurrentSnapshot), nameof(ConfigPath), nameof(LastSeen), nameof(Refreshed), nameof(IsMissing), nameof(TargetHost), nameof(DetectedOs) })
+                     nameof(Snapshots), nameof(CurrentSnapshot), nameof(ConfigPath), nameof(LastSeen), nameof(Refreshed), nameof(IsMissing), nameof(TargetHost), nameof(Subtitle), nameof(DetectedOs) })
             OnPropertyChanged(p);
         Dirty = false;
     }

@@ -13,4 +13,16 @@
     <SolidColorBrush x:Key="WarningBrush" Color="#C27C0E"/>
     <SolidColorBrush x:Key="DangerBrush" Color="#D93A32"/>
     <SolidColorBrush x:Key="ChipBrush" Color="#E8EDF4"/>
+    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#2563EB"/>
+    <!-- Focused text box underline in the brand accent (copy of the Fluent brush with another color). -->
+    <LinearGradientBrush x:Key="TextControlBorderBrushFocused" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+        <LinearGradientBrush.RelativeTransform><ScaleTransform ScaleY="-1" CenterY="0.5"/></LinearGradientBrush.RelativeTransform>
+        <GradientStop Offset="1" Color="#2563EB"/><GradientStop Offset="1" Color="#0F000000"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TextControlElevationBorderFocusedBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+        <LinearGradientBrush.RelativeTransform><ScaleTransform ScaleY="-1" CenterY="0.5"/></LinearGradientBrush.RelativeTransform>
+        <GradientStop Offset="1" Color="#2563EB"/><GradientStop Offset="1" Color="#0F000000"/>
+    </LinearGradientBrush>
 </ResourceDictionary>

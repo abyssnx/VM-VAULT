@@ -4,6 +4,69 @@
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
+    <!-- Brand accent: overrides the Windows accent the Fluent theme would otherwise use (buttons, checkboxes, toggles). -->
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="AccentFillColorSelectedTextBackgroundBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="AccentButtonBackground" Color="#2563EB"/>
+    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="AccentButtonForeground" Color="White"/>
+    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White"/>
+    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#D0FFFFFF"/>
+    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="White"/>
+    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#D0FFFFFF"/>
+    <!-- Same brand accent for the control-specific Fluent brushes (they are resolved once, not from the brushes above). -->
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#2563EB"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="#2563EB"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#2563EB"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ListViewItemPillFillBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="DatePickerBorderBrushFocused" Color="#2563EB"/>
+    <SolidColorBrush x:Key="DatePickerFocusedBorderBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ProgressBarForeground" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="TextControlFocusedBorderBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2563EB"/>
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2563EB"/>
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#2563EB"/>
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#2563EB"/>
+    <SolidColorBrush x:Key="SliderThumbBackground" Color="#2563EB"/>
+    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#2563EB"/>
+    <SolidColorBrush x:Key="TreeViewItemSelectionIndicatorForeground" Color="#2563EB"/>
+    <SolidColorBrush x:Key="CalendarViewSelectedBackground" Color="#2563EB"/>
+    <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="CalendarViewTodayBackground" Color="#2563EB"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="RadioButtonCheckOuterEllipseCheckedFillPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="RadioButtonCheckOuterEllipseCheckedFillPressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="RadioButtonCheckOuterEllipseCheckedStrokePressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="White"/>
+    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="White"/>
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="White"/>
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="White"/>
+
     <!-- Original VM Vault logo: shield + stacked virtual machines + keyhole -->
     <DrawingImage x:Key="Logo">
         <DrawingImage.Drawing>
@@ -102,6 +165,32 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- Hint text over an empty TextBox (Visibility bound to the box's Text). -->
+    <Style x:Key="Placeholder" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="12,0,0,0"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <!-- Small rounded label (hypervisor, tags). -->
+    <Style x:Key="Chip" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="9,2"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Centered message for an empty list. -->
+    <Style x:Key="EmptyState" TargetType="StackPanel">
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,60"/>
+        <Setter Property="MaxWidth" Value="420"/>
     </Style>
 
     <Style x:Key="StateDot" TargetType="Ellipse">

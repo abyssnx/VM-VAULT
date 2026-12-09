@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.2.1] - 2026-12-09
+
+### Cambiado
+- Color de marca propio (azul VM Vault) en botones principales, casillas, foco de campos y selectores, en lugar del color de énfasis de Windows.
+- Listado de máquinas: hipervisor como etiqueta, estado con indicador de color, fila resaltada al pasar el ratón y al seleccionar.
+- Textos guía en los campos de búsqueda y filtro; mensajes cuando una lista está vacía.
+- Tema «Oscuro / Claro» en español; estado «Sin estado» para máquinas manuales; «1 máquina» en singular; subtítulo de la ficha sin separadores sobrantes.
+
 ## [0.2.0] - 2026-12-09
 
 ### Añadido

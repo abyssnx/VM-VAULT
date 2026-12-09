@@ -18,7 +18,7 @@ public static class Labels
     public static string State(MachineState s) => s switch
     {
         MachineState.Running => "En ejecución", MachineState.Off => "Apagada", MachineState.Paused => "En pausa",
-        MachineState.Suspended => "Suspendida", MachineState.Missing => "No encontrada", _ => "Desconocido",
+        MachineState.Suspended => "Suspendida", MachineState.Missing => "No encontrada", _ => "Sin estado",
     };
 
     public static string Hypervisor(HypervisorKind k) => k switch

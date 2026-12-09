@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado: 2026-12-09 · versión 0.2.0
+Actualizado: 2026-12-09 · versión 0.2.1
 
 ## Verificado
 - `dotnet test`: 37 pruebas superadas (espera progresiva de desbloqueo, compatibilidad con bóvedas de esquema v1 y rechazo de esquemas futuros, cifrado, vector RFC 9106, contraseña incorrecta, manipulación e intercambio de registros, rebaja de parámetros KDF, cambio de contraseña maestra, copia y verificación, bóveda bloqueada, rutas con espacios, inyección de argumentos, parsers de VBoxManage/VMX/vmrun, sincronización con máquinas movidas, clones y desaparecidas, CSV).
@@ -24,4 +24,3 @@ Actualizado: 2026-12-09 · versión 0.2.0
 - Notas Markdown sin vista previa renderizada.
 - Mostrar o copiar una contraseña crea una cadena en memoria gestionada que no puede ponerse a cero (ver SECURITY.md).
 - VMs de VMware cifradas: no se controlan (requerirían pasar la contraseña por línea de comandos).
-- El tema Fluent de WPF usa el color de énfasis de Windows en los botones principales.

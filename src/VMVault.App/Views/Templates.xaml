@@ -185,7 +185,7 @@
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
-                    <TextBlock Style="{StaticResource Muted}"><Run Text="{Binding Count, Mode=OneWay}"/><Run Text=" máquinas"/></TextBlock>
+                    <TextBlock Style="{StaticResource Muted}" Text="{Binding CountText}"/>
                 </StackPanel>
             </DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
@@ -194,7 +194,11 @@
                                   IsChecked="{Binding CardView}" Padding="10,6"/>
                 </StackPanel>
                 <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StateFilters}" SelectedItem="{Binding StateFilter}" Width="190" Margin="8,0"/>
-                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filtrar por nombre, IP, usuario, etiqueta, SO, MAC…" AutomationProperties.Name="Filtrar máquinas"/>
+                <Grid>
+                    <TextBox x:Name="MachineFilter" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filtrar por nombre, IP, usuario, etiqueta, SO, MAC…" AutomationProperties.Name="Filtrar máquinas"/>
+                    <TextBlock Style="{StaticResource Placeholder}" Text="Filtrar por nombre, IP, usuario, etiqueta, SO o MAC"
+                               Visibility="{Binding Text, ElementName=MachineFilter, Converter={StaticResource VisibleIf}, ConverterParameter=not}"/>
+                </Grid>
             </DockPanel>
 
             <Grid>
@@ -210,16 +214,17 @@
                             <Setter Property="ContextMenu" Value="{StaticResource MachineMenu}"/>
                             <Setter Property="Background" Value="Transparent"/>
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource SelectedBrush}"/></Trigger>
+                            </Style.Triggers>
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="" Width="34">
-                            <DataGridTemplateColumn.CellTemplate><DataTemplate><Ellipse Style="{StaticResource StateDot}" ToolTip="{Binding State, Converter={StaticResource LabelText}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
                         <DataGridTemplateColumn Header="Nombre" Width="2*" SortMemberPath="Name">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                                         <TextBlock Style="{StaticResource Icon}" Text="&#xE735;" FontSize="11" Foreground="{DynamicResource WarningBrush}" Margin="0,0,6,0"
                                                    Visibility="{Binding Favorite, Converter={StaticResource VisibleIf}}"/>
                                         <TextBlock FontWeight="SemiBold"><Hyperlink Command="{Binding OpenCommand}" TextDecorations="None" Foreground="{DynamicResource TextBrush}" ToolTip="Abrir ficha"><Run Text="{Binding Name, Mode=OneWay}"/></Hyperlink></TextBlock>
@@ -227,8 +232,19 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Hipervisor" Binding="{Binding Hypervisor, Converter={StaticResource LabelText}}" Width="100"/>
-                        <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Estado" Binding="{Binding State, Converter={StaticResource LabelText}}" Width="120"/>
+                        <DataGridTemplateColumn Header="Hipervisor" Width="120" SortMemberPath="Hypervisor">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <Border Style="{StaticResource Chip}"><TextBlock Text="{Binding Hypervisor, Converter={StaticResource LabelText}}" FontSize="12"/></Border>
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Estado" Width="140" SortMemberPath="State">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Style="{StaticResource StateDot}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding State, Converter={StaticResource LabelText}}"/>
+                                </StackPanel>
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="IP" Binding="{Binding Ip}" Width="130"/>
                         <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Sistema" Binding="{Binding Os}" Width="*"/>
                         <DataGridTextColumn ElementStyle="{StaticResource CellText}" Header="Categoría" Binding="{Binding Category}" Width="*"/>
@@ -238,6 +254,13 @@
                         </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+
+                <StackPanel Style="{StaticResource EmptyState}" Visibility="{Binding Items.Count, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock Text="No hay máquinas que mostrar" Style="{StaticResource H2}" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center"
+                               Text="Pulsa «Actualizar inventario» para leer VMware y VirtualBox, añade una máquina manual o cambia el filtro."/>
+                </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding CardView, Converter={StaticResource VisibleIf}}">
                     <ItemsControl ItemsSource="{Binding Items}" Margin="-6,0,-6,20">
@@ -292,7 +315,7 @@
                         <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
                     </StackPanel>
                     <TextBlock Style="{StaticResource Muted}">
-                        <Run Text="{Binding HypervisorText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding StateText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding TargetHost, Mode=OneWay}"/>
+                        <Run Text="{Binding Subtitle, Mode=OneWay}"/>
                     </TextBlock>
                 </StackPanel>
             </DockPanel>
@@ -457,11 +480,23 @@
             </DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                 <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Width="170" Margin="8,0,0,0"/>
-                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar credenciales"/>
+                <Grid>
+                    <TextBox x:Name="CredFilter" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar credenciales"/>
+                    <TextBlock Style="{StaticResource Placeholder}" Text="Buscar por título, usuario, dominio, servicio o máquina"
+                               Visibility="{Binding Text, ElementName=CredFilter, Converter={StaticResource VisibleIf}, ConverterParameter=not}"/>
+                </Grid>
             </DockPanel>
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource CredentialRow}" Margin="0,0,0,20"/>
-            </ScrollViewer>
+            <Grid>
+                <StackPanel Style="{StaticResource EmptyState}" Visibility="{Binding Items.Count, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8D7;" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock Text="No hay credenciales que mostrar" Style="{StaticResource H2}" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center"
+                               Text="Pulsa «Nueva credencial» o añádela desde la ficha de una máquina. Si has filtrado, prueba con otro término."/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource CredentialRow}" Margin="0,0,0,20"/>
+                </ScrollViewer>
+            </Grid>
         </DockPanel>
     </DataTemplate>
 
@@ -580,7 +615,7 @@
                         <TextBlock Text="Apariencia e integración con Windows" Style="{StaticResource H2}"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Tema" VerticalAlignment="Center" Width="60"/>
-                            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="160"/>
+                            <ComboBox ItemsSource="{Binding Themes}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Theme}" Width="160"/>
                         </StackPanel>
                         <CheckBox Content="Minimizar y cerrar al área de notificación" IsChecked="{Binding MinimizeToTray}" Margin="0,10,0,0"/>
                         <CheckBox Content="Iniciar con Windows" IsChecked="{Binding StartWithWindows}"/>

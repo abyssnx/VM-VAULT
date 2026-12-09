@@ -2,6 +2,7 @@
 
 ## Hecho
 - **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+- **0.2.1**: color de marca propio, etiquetas de estado e hipervisor, textos guía y estados vacíos.
 - **0.2.0**: cierre de ventanas secundarias al bloquear, espera progresiva tras fallos de desbloqueo, actualización sobre 0.1.0 verificada, aviso de valores fuera de rango en Configuración, CI en GitHub Actions y búsqueda rápida Ctrl+K.
 
 ## 0.3.0 — siguiente
@@ -15,7 +16,6 @@
 10. **Vista previa de Markdown** en Notas (editor y vista divididos, con resaltado de bloques de código).
 11. **Snapshots**: crear y restaurar con confirmación explícita (VBoxManage snapshot / vmrun snapshot).
 12. **Duplicar ficha** para clones de laboratorio (copia las credenciales a la nueva máquina).
-13. **Color de marca propio** en los botones principales (hoy usan el color de énfasis de Windows).
 
 ### P2
 14. Desbloqueo con Windows Hello / DPAPI como opción, manteniendo la contraseña maestra.

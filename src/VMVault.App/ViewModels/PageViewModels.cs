@@ -245,7 +245,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             _main.Inventory.Status.TryGetValue(p.Kind, out var st) && st.Installed ? $"{p.DisplayName} {st.Version}: {st.ToolPath}" : $"{p.DisplayName}: no detectado"));
     }
 
-    public IReadOnlyList<string> Themes { get; } = ["Dark", "Light"];
+    public IReadOnlyList<KeyValuePair<string, string>> Themes { get; } = [new("Dark", "Oscuro"), new("Light", "Claro")];
     public ObservableCollection<string> Folders { get; } = new();
     public string Tools { get; }
     public string Hypervisors { get; }
