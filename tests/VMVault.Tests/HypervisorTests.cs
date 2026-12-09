@@ -249,3 +249,54 @@ public class HyperVTests
         Assert.EndsWith("Get-VM -Id '6f1e2a3b-0000-4c1d-9e2f-112233445566'|Save-VM -Confirm:$false", runner.Calls[0][^1]);
     }
 }
+
+public class WslDockerTests
+{
+    [Fact]
+    public void ParsesWslListFromUtf16Output()
+    {
+        // wsl.exe writes UTF-16LE; decoded as UTF-8 it carries NULs between ASCII characters
+        var raw = string.Join("\0", "  NAME              STATE           VERSION\r\n* Ubuntu 24.04      Running         2\r\n  docker-desktop    Stopped         2\r\n  kali-linux        Stopped         1\r\n".ToCharArray());
+        var list = WslProvider.ParseList(WslProvider.Clean(raw));
+        Assert.Equal(2, list.Count);
+        Assert.Equal("Ubuntu 24.04", list[0].ExternalId);
+        Assert.Equal(MachineState.Running, list[0].State);
+        Assert.Equal("WSL 1", list[1].Info.OsType);
+        Assert.Equal(["172.20.1.5"], WslProvider.ParseIps("172.20.1.5 fd00::1 \n"));
+    }
+
+    [Fact]
+    public async Task WslRejectsOptionLikeNames()
+    {
+        var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+        var m = new Machine { Hypervisor = HypervisorKind.Wsl, ExternalId = "--unregister" };
+        await Assert.ThrowsAsync<HypervisorException>(() => new WslProvider(runner).ExecuteAsync(m, MachineAction.ShutdownAcpi));
+        Assert.Empty(runner.Calls);
+    }
+
+    [Fact]
+    public void ParsesDockerInspect()
+    {
+        const string json = """
+            [{"Id":"4f2c0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7","Name":"/web","State":{"Status":"paused"},
+              "Config":{"Image":"nginx:alpine"},
+              "NetworkSettings":{"Networks":{"lab":{"IPAddress":"172.18.0.2","MacAddress":"02:42:ac:12:00:02"}}}}]
+            """;
+        var c = Assert.Single(DockerProvider.ParseInspect(json));
+        Assert.Equal("web", c.Info.Name);
+        Assert.Equal("nginx:alpine", c.Info.OsType);
+        Assert.Equal(MachineState.Paused, c.State);
+        Assert.Equal(["172.18.0.2"], c.Info.IpAddresses);
+        Assert.Equal("02:42:AC:12:00:02", c.Info.Adapters[0].Mac);
+    }
+
+    [Fact]
+    public async Task DockerRejectsNonHexIds()
+    {
+        var runner = new FakeRunner(_ => new ProcessResult(0, "", "", false));
+        var m = new Machine { Hypervisor = HypervisorKind.Docker, ExternalId = "--privileged" };
+        if (DockerProvider.ToolPath is null) return; // the check runs after locating docker
+        await Assert.ThrowsAsync<HypervisorException>(() => new DockerProvider(runner).ExecuteAsync(m, MachineAction.Start));
+        Assert.Empty(runner.Calls);
+    }
+}

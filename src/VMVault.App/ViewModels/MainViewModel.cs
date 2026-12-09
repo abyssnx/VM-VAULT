@@ -7,7 +7,7 @@ using VMVault.Core.Model;
 
 namespace VMVault.App.ViewModels;
 
-public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, HyperV, Manual, Credentials, Favorites, Categories, Backups, Settings }
+public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, HyperV, Wsl, Docker, Manual, Credentials, Favorites, Categories, Backups, Settings }
 
 public sealed record NavItem(NavPage Page, string Glyph, string Title, bool SectionStart = false)
 {
@@ -16,7 +16,8 @@ public sealed record NavItem(NavPage Page, string Glyph, string Title, bool Sect
     /// <summary>Set for the per-hypervisor pages, which follow the module switch instead of the sidebar toggle.</summary>
     public HypervisorKind? Hypervisor => Page switch
     {
-        NavPage.VMware => HypervisorKind.VMware, NavPage.VirtualBox => HypervisorKind.VirtualBox, NavPage.HyperV => HypervisorKind.HyperV, _ => null,
+        NavPage.VMware => HypervisorKind.VMware, NavPage.VirtualBox => HypervisorKind.VirtualBox, NavPage.HyperV => HypervisorKind.HyperV,
+        NavPage.Wsl => HypervisorKind.Wsl, NavPage.Docker => HypervisorKind.Docker, _ => null,
     };
 }
 
@@ -36,6 +37,8 @@ public sealed partial class MainViewModel : ObservableObject
         new(NavPage.VMware, "", "VMware"),
         new(NavPage.VirtualBox, "", "VirtualBox"),
         new(NavPage.HyperV, "", "Hyper-V"),
+        new(NavPage.Wsl, "", "WSL"),
+        new(NavPage.Docker, "", "Docker"),
         new(NavPage.Manual, "", "Máquinas manuales"),
         new(NavPage.Credentials, "", "Credenciales", true),
         new(NavPage.Favorites, "", "Favoritos"),
@@ -86,13 +89,17 @@ public sealed partial class MainViewModel : ObservableObject
         {
             pendingSeparator |= n.SectionStart;
             if (n.CanHide && hidden.Contains(n.Page.ToString())) continue;
-            if (n.Hypervisor is { } k && !Inventory.IsEnabled(k)) continue;
+            if (n.Hypervisor is { } k && !ShowsHypervisor(k)) continue;
             VisibleNav.Add(n with { SectionStart = pendingSeparator });
             pendingSeparator = false;
         }
         OnPropertyChanged(nameof(UiScale));
         OnPropertyChanged(nameof(CurrentNav)); // rebuilding the list cleared the sidebar selection
     }
+
+    /// <summary>A hypervisor page shows when its module is on, unless detection found it missing and it has no stored machines.</summary>
+    bool ShowsHypervisor(HypervisorKind k) =>
+        Inventory.IsEnabled(k) && (!Inventory.Status.TryGetValue(k, out var st) || st.Installed || Vault.Machines.Any(m => m.Hypervisor == k));
 
     public NavPage StartPage =>
         Enum.TryParse<NavPage>(Settings.Current.StartPage, out var p) && VisibleNav.Any(n => n.Page == p) ? p : NavPage.Dashboard;
@@ -107,6 +114,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { Notify($"No se pudo crear la copia automática: {ex.Message}"); }
         if (Settings.Current.RefreshInventoryOnUnlock) await RefreshInventory();
         else await Inventory.DetectAsync();
+        ApplyLayout(); // hide pages of hypervisors that are not installed
     }
 
     partial void OnCurrentNavChanged(NavPage value) => Navigate(value);
@@ -123,6 +131,8 @@ public sealed partial class MainViewModel : ObservableObject
             NavPage.VMware => new MachinesViewModel(this, "VMware Workstation", m => m.Hypervisor == HypervisorKind.VMware),
             NavPage.VirtualBox => new MachinesViewModel(this, "Oracle VirtualBox", m => m.Hypervisor == HypervisorKind.VirtualBox),
             NavPage.HyperV => new MachinesViewModel(this, "Microsoft Hyper-V", m => m.Hypervisor == HypervisorKind.HyperV),
+            NavPage.Wsl => new MachinesViewModel(this, "Distribuciones WSL", m => m.Hypervisor == HypervisorKind.Wsl),
+            NavPage.Docker => new MachinesViewModel(this, "Contenedores Docker", m => m.Hypervisor == HypervisorKind.Docker),
             NavPage.Manual => new MachinesViewModel(this, "Máquinas manuales", m => m.Hypervisor == HypervisorKind.Manual, allowAdd: true),
             NavPage.Favorites => new MachinesViewModel(this, "Favoritos", m => m.Favorite || Vault.Credentials.Any(c => c.MachineId == m.Id && c.Favorite)),
             NavPage.Credentials => new CredentialsViewModel(this),
@@ -189,6 +199,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             var summary = await Inventory.RefreshAllAsync();
             Notify(summary);
+            ApplyLayout();
             (CurrentPage as IRefreshable)?.Refresh();
         }
         finally { Busy = false; BusyText = null; }

@@ -74,6 +74,8 @@ public partial class App : Application
         s.AddSingleton<IHypervisorProvider, VirtualBoxProvider>();
         s.AddSingleton<IHypervisorProvider, VmwareProvider>();
         s.AddSingleton<IHypervisorProvider, HyperVProvider>();
+        s.AddSingleton<IHypervisorProvider, WslProvider>();
+        s.AddSingleton<IHypervisorProvider, DockerProvider>();
         s.AddSingleton<InventoryService>();
         s.AddSingleton<MainViewModel>();
         return s.BuildServiceProvider();

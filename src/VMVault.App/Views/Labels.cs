@@ -23,7 +23,7 @@ public static class Labels
 
     public static string Hypervisor(HypervisorKind k) => k switch
     {
-        HypervisorKind.VirtualBox => "VirtualBox", HypervisorKind.VMware => "VMware", HypervisorKind.HyperV => "Hyper-V", _ => "Manual",
+        HypervisorKind.VirtualBox => "VirtualBox", HypervisorKind.VMware => "VMware", HypervisorKind.HyperV => "Hyper-V", HypervisorKind.Wsl => "WSL", HypervisorKind.Docker => "Docker", _ => "Manual",
     };
 
     public static string Account(AccountType t) => t switch

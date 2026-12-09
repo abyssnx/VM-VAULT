@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.5.0] - 2026-12-09
+
+### Añadido
+- **Módulo WSL** (`wsl.exe`): distribuciones con estado, versión e IP (solo si están en ejecución). Abrir consola y detener (`--terminate`). Se omiten las distribuciones internas de Docker Desktop.
+- **Módulo Docker** (CLI `docker`): contenedores con imagen, estado, redes, MAC e IP. Iniciar/reanudar, detener, pausar y abrir `sh` en una consola.
+
+### Cambiado
+- La barra lateral oculta el apartado de un hipervisor que no está instalado y no tiene máquinas guardadas (sigue apareciendo en Inicio con el motivo).
+
 ## [0.4.0] - 2026-12-09
 
 ### Añadido

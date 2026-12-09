@@ -2,6 +2,7 @@
 
 ## Hecho
 - **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+- **0.5.0**: módulos WSL y Docker; apartados de hipervisores no instalados ocultos.
 - **0.4.0**: hipervisores como módulos activables y módulo Hyper-V.
 - **0.3.0**: interfaz personalizable y asistente de primer inicio.
 - **0.2.1**: color de marca propio, etiquetas de estado e hipervisor, textos guía y estados vacíos.
@@ -23,7 +24,8 @@
 14. Desbloqueo con Windows Hello / DPAPI como opción, manteniendo la contraseña maestra.
 15. Exportación de la documentación de una máquina a Markdown, sin contraseñas.
 16. ~~Proveedor Hyper-V~~ (0.4.0).
-17. Más módulos: Proxmox VE (API REST, token cifrado en la bóveda), VMware ESXi/vSphere, QEMU/KVM (libvirt), WSL2/Docker, GNS3/EVE-NG.
+17. ~~WSL y Docker~~ (0.5.0).
+18. **Aparcado (servidores, a futuro):** Proxmox VE (API REST, token cifrado en la bóveda), VMware ESXi/vSphere, QEMU/KVM (libvirt por SSH), EVE-NG. GNS3 local (API en `localhost:3080`) cuando haya una instalación para probar.
 
 ## Verificación pendiente
 | Qué | Cómo |

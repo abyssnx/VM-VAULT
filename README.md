@@ -5,7 +5,7 @@ Aplicación de escritorio para Windows 10/11 que centraliza el inventario, la do
 ## Funcionalidades
 
 - **Bóveda cifrada**: contraseña maestra, Argon2id + AES-256-GCM, todo el contenido cifrado (no solo las contraseñas). Ver [SECURITY.md](SECURITY.md).
-- **Inventario automático**: VirtualBox (VBoxManage), VMware Workstation (vmrun + archivos `.vmx`) y Hyper-V (PowerShell; requiere el grupo «Administradores de Hyper-V»). Cada hipervisor es un módulo que se puede desactivar. Datos: con CPU, RAM, discos, adaptadores, MAC, IP (si hay Guest Additions / VMware Tools) y snapshots.
+- **Inventario automático**: VirtualBox (VBoxManage), VMware Workstation (vmrun + archivos `.vmx`) Hyper-V (PowerShell; requiere el grupo «Administradores de Hyper-V»), WSL (`wsl.exe`) y contenedores Docker (CLI `docker`). Cada hipervisor es un módulo que se puede desactivar. Datos: con CPU, RAM, discos, adaptadores, MAC, IP (si hay Guest Additions / VMware Tools) y snapshots.
 - **Control de máquinas**: iniciar (con interfaz o en segundo plano), apagado ordenado ACPI, suspender y abrir en el hipervisor.
 - **Máquinas manuales** para equipos físicos o hipervisores no soportados.
 - **Credenciales por máquina**: usuario, contraseña, dominio, tipo de cuenta, servicio, puerto, URL, notas privadas cifradas, caducidad, favoritos e historial cifrado de contraseñas.
