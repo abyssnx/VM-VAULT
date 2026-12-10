@@ -1,0 +1,106 @@
+name: Release
+
+# Al subir una etiqueta vX.Y.Z se compilan los paquetes de Windows, Linux y macOS y se crea un
+# BORRADOR de release con todos los archivos y SHA256SUMS.txt. Publicarlo es un paso manual.
+# En los PR que tocan el empaquetado solo se compila (sin release) para comprobar que funciona.
+on:
+  push:
+    tags: ['v*.*.*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - packaging/**
+      - build.ps1
+      - installer/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Pruebas, instalador y portable
+        shell: pwsh
+        run: .\build.ps1
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pkg-windows
+          path: |
+            artifacts/*.exe
+            artifacts/*.zip
+          retention-days: 7
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Pruebas
+        run: dotnet test VMVault.sln -c Release
+      - name: tar.gz y AppImage
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          packaging/linux/package.sh "$version" out
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pkg-linux
+          path: out/*
+          retention-days: 7
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: VM Vault.app (Apple Silicon e Intel)
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          packaging/macos/package.sh "$version" out
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pkg-macos
+          path: out/*
+          retention-days: 7
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: pkg-*
+          merge-multiple: true
+          path: dist
+      - name: Comprobar versión y calcular SHA-256
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "La etiqueta $GITHUB_REF_NAME no coincide con la versión $version"; exit 1; }
+          cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Crear borrador de release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            --title "VM Vault ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

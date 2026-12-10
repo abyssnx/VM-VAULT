@@ -146,7 +146,9 @@ public sealed class WindowsConnectionLauncher : IConnectionLauncher
         var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)
             .Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "OpenSSH"))
             .Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps"));
-        return dirs.Select(d => { try { return Path.Combine(d.Trim(), exe); } catch (ArgumentException) { return null; } })
+        // Relative PATH entries (".", "bin") would resolve against the working directory: ignored.
+        return dirs.Select(d => d.Trim().Trim('"')).Where(Path.IsPathFullyQualified)
+                   .Select(d => { try { return Path.Combine(d, exe); } catch (ArgumentException) { return null; } })
                    .FirstOrDefault(p => p != null && File.Exists(p));
     }
 
@@ -169,7 +171,7 @@ public sealed class WindowsConnectionLauncher : IConnectionLauncher
     public void Rdp(string host, int port)
     {
         ConnectionGuards.ValidateHost(host);
-        var psi = new ProcessStartInfo(FindOnPath("mstsc.exe") ?? "mstsc.exe") { UseShellExecute = false };
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "mstsc.exe")) { UseShellExecute = false };
         psi.ArgumentList.Add($"/v:{host}:{port}");
         Process.Start(psi)?.Dispose();
     }

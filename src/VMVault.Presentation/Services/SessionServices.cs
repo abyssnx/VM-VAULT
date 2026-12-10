@@ -87,7 +87,9 @@ public static class ConnectionGuards
     public static string SshTarget(string host, string? user)
     {
         ValidateHost(host);
-        if (user is not null && (user.StartsWith('-') || user.Any(char.IsControl)))
+        // Windows Terminal (wt.exe) splits its own command line on ';' even inside ArgumentList, so a user name such as
+        // "x; new-tab cmd" would start another command. Only characters that appear in real account names are accepted.
+        if (user is not null && (user.StartsWith('-') || !user.All(c => char.IsLetterOrDigit(c) || c is '.' or '_' or '-' or '\\' or '$' or '@')))
             throw new InvalidOperationException("Usuario SSH no válido.");
         return string.IsNullOrWhiteSpace(user) ? host : $"{user}@{host}";
     }

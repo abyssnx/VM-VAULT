@@ -1,0 +1,30 @@
+name: Propuesta
+description: Una funcionalidad o mejora nueva
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué problema resuelve
+      description: Describe la situación de uso (laboratorio, hipervisor, flujo de trabajo).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He revisado el [ROADMAP](https://github.com/abyssnx/VM-VAULT/blob/main/ROADMAP.md) y los issues abiertos.
+          required: true
+        - label: La propuesta no requiere extraer contraseñas de sistemas invitados ni enviar datos fuera del equipo.
+          required: true

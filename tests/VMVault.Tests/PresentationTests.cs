@@ -116,6 +116,22 @@ public class PresentationTests : IDisposable
     }
 
     [Theory]
+    [InlineData("x; new-tab cmd")]
+    [InlineData("x;calc")]
+    [InlineData("a b")]
+    [InlineData("\"root\"")]
+    [InlineData("root`whoami`")]
+    public void SshTarget_RejectsWindowsTerminalSeparatorsAndQuotes(string user) =>
+        Assert.Throws<InvalidOperationException>(() => ConnectionGuards.SshTarget("10.0.0.5", user));
+
+    [Theory]
+    [InlineData("LAB\\administrador", "LAB\\administrador@dc01")]
+    [InlineData("svc_backup$", "svc_backup$@dc01")]
+    [InlineData("ana.garcia@lab.local", "ana.garcia@lab.local@dc01")]
+    public void SshTarget_AcceptsDomainAndServiceAccounts(string user, string expected) =>
+        Assert.Equal(expected, ConnectionGuards.SshTarget("dc01", user));
+
+    [Theory]
     [InlineData("file:///etc/passwd")]
     [InlineData("javascript:alert(1)")]
     [InlineData("ms-settings:")]

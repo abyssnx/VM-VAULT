@@ -5,6 +5,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [Sin publicar]
 
 ### Añadido
+- **Preparación para repositorio público**: licencia MIT, README en español e inglés con sección de descargas e instrucciones para Windows, Linux y macOS, `CONTRIBUTING.md`, plantillas de issues y de PR, y canal privado para informar de vulnerabilidades en `SECURITY.md`.
+- **Workflow de release**: al subir una etiqueta `vX.Y.Z`, el CI compila el instalador y la portable de Windows, AppImage y tar.gz de Linux y `VM Vault.app` para macOS (Apple Silicon e Intel), calcula `SHA256SUMS.txt` y crea un **borrador** de release. El paquete de macOS es experimental (sin probar en un Mac real, solo firma ad hoc).
+- La licencia se incluye como `LICENSE.txt` en el instalador y en todos los paquetes.
 - **Apartado «Servidores»** en la barra lateral para hosts remotos que se administran por navegador: Proxmox VE, Proxmox Backup Server, VMware ESXi, VMware vCenter, XCP-ng / Xen Orchestra, cortafuegos (pfSense, OPNsense…), NAS y cualquier otra consola web.
   - «Añadir servidor…»: tipo, nombre e IP, hostname o URL. Con solo la IP se construye la dirección habitual del producto (Proxmox VE `https://IP:8006`, Backup Server `:8007`, ESXi y vCenter `https://IP/ui/`) y se muestra antes de guardar.
   - Botón «Abrir interfaz web» en la ficha, en el listado (icono de globo) y en el menú contextual; el uso queda en «Últimas máquinas utilizadas».
@@ -22,6 +25,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - **Esquema de la bóveda v2**: los registros pueden usar `Hypervisor = Server`/`Proxmox`, `ServerType`, `ParentServerId`, `Node`, `PinnedCertificate` y el tipo de cuenta `ApiToken`. Al desbloquear una bóveda v1 se marca como v2 sin tocar los registros; las versiones anteriores la rechazan con un mensaje claro en lugar de fallar al leer un servidor. Verificar una copia de seguridad no la modifica.
 
 ### Seguridad
+- **Conexión SSH con Windows Terminal**: el nombre de usuario solo admite caracteres de cuentas reales (letras, dígitos y `. _ - \ $ @`). Antes, un `;` en el usuario se interpretaba en `wt.exe` como separador de comandos y podía abrir otro programa (revisión previa a la publicación, [docs/revision-seguridad-2026-12.md](docs/revision-seguridad-2026-12.md)).
+- La búsqueda de `ssh.exe`, `wt.exe` y `xdg-open` ignora las entradas relativas del `PATH`; `mstsc.exe` se abre siempre desde `System32`.
+- `.gitignore` excluye bóvedas (`*.vmvault`), copias (`*.vmvbak`) y la carpeta `Data/` del modo portable.
 - Cliente de Proxmox de solo lectura: solo peticiones GET, sin redirecciones, TLS siempre verificado (o certificado fijado por el usuario) y mensajes de error sin el token.
 - Las direcciones de servidor solo admiten `http`/`https` y rechazan usuario o contraseña dentro de la URL, espacios y hosts que empiezan por `-`.
 

@@ -74,4 +74,10 @@ El módulo Hyper-V ejecuta `powershell.exe` con scripts constantes. El único va
 
 ## Informar de vulnerabilidades
 
-Proyecto privado. Abre un issue privado en el repositorio o contacta con el propietario.
+**No abras un issue público.** Usa el [aviso privado de seguridad de GitHub](https://github.com/abyssnx/VM-VAULT/security/advisories/new) (pestaña *Security → Report a vulnerability*).
+
+Incluye la versión, el sistema operativo, los pasos para reproducirlo y el impacto que esperas. No adjuntes bóvedas reales ni credenciales: si hace falta un archivo, crea una bóveda de prueba en modo portable.
+
+Es un proyecto personal mantenido en el tiempo libre: el objetivo es responder en 7 días y publicar la corrección lo antes posible, coordinando contigo la divulgación. Solo recibe correcciones la última versión publicada.
+
+*English: please report vulnerabilities privately through GitHub's "Report a vulnerability" form, not in public issues.*

@@ -484,3 +484,9 @@ $RECYCLE.BIN/
 
 .run/
 artifacts/
+
+# Datos de VM Vault: nunca subir bóvedas, copias ni la carpeta portable de datos
+*.vmvault
+*.vmvbak
+!tests/VMVault.Tests/Fixtures/*.vmvault
+Data/

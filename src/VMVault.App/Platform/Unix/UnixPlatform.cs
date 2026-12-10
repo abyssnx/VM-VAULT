@@ -11,7 +11,7 @@ public class UnixConnectionLauncher : IConnectionLauncher
 
     public static string? FindOnPath(string exe) =>
         (Environment.GetEnvironmentVariable("PATH") ?? "/usr/local/bin:/usr/bin:/bin").Split(':', StringSplitOptions.RemoveEmptyEntries)
-            .Select(d => Path.Combine(d, exe)).FirstOrDefault(File.Exists);
+            .Where(Path.IsPathRooted).Select(d => Path.Combine(d, exe)).FirstOrDefault(File.Exists); // relative entries ignored
 
     public virtual string Describe() => $"Navegador y carpetas: {(OperatingSystem.IsMacOS() || FindOnPath("xdg-open") is not null ? "disponible" : "xdg-open no encontrado")}";
 

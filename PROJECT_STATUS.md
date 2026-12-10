@@ -1,8 +1,9 @@
 # Estado del proyecto
 
-Actualizado: 2026-12-09 · versión 0.7.0
+Actualizado: 2026-12-10 · versión 0.7.0
 
 ## Verificado
+- Preparación para publicar (sin publicar): revisión de seguridad interna en [docs/revision-seguridad-2026-12.md](docs/revision-seguridad-2026-12.md) (2 correcciones: usuario SSH con `;` en Windows Terminal y entradas relativas del `PATH`; historial de Git sin secretos, con el correo personal en 4 commits pendiente de decisión). Licencia MIT, README ES/EN con descargas, CONTRIBUTING, plantillas y workflow de release. Las pruebas y el empaquetado se verifican en el CI del PR (en el entorno de esta sesión no había SDK de .NET). Los paquetes de macOS no se han probado en un Mac.
 - Sin publicar (apartado «Servidores» e inventario de Proxmox por API): CI en verde en Windows y Linux para el apartado; `ProxmoxTests` con respuestas HTTP simuladas (formato del token, solo GET, plantillas omitidas, errores 401/403/500 sin secreto, URL de consola, sincronización ligada a cada servidor que nunca borra fichas y conserva notas). Pruebas nuevas en `ServerTests` (construcción y validación de direcciones, IPv6, URL con credenciales, registro cifrado, migración v1 → v2, verificar una copia v1 sin modificarla).
 - 0.7.0 (interfaz Avalonia): `dotnet test` en Linux, 74 pruebas superadas. Compilación sin avisos y publicación `win-x64` y `linux-x64` correctas. Interfaz probada **en Linux** (Xvfb, modo portable, bóveda de prueba): crear la bóveda, asistente de primer inicio, Inicio, alta de máquina manual y credencial, copia de contraseña (comprobada con `xclip`), borrado a los 20 s, respeto de una copia posterior, mostrar contraseña, Ctrl+K, Ctrl+L (limpia el portapapeles y oculta la ventana), contraseña incorrecta, Configuración, Copias, tema claro e instancia única.
   **No verificado en Windows**: la versión Avalonia compila para Windows pero no se ha ejecutado allí (portapapeles Win32 con exclusión del historial, bloqueo al bloquear Windows, bandeja, arranque con Windows, instalador). Hay que probarlo antes de publicar 0.7.0.
