@@ -8,6 +8,8 @@ name: Release
 on:
   push:
     tags: ['v*.*.*']
+  release:
+    types: [published]
   pull_request:
     paths:
       - .github/workflows/release.yml
@@ -18,6 +20,11 @@ on:
 
 permissions:
   contents: read
+
+# Etiqueta y release creadas a la vez desde la web pueden lanzar dos ejecuciones: van una detrás de otra.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
