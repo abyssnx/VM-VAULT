@@ -1,6 +1,6 @@
 name: Release
 
-# Al subir una etiqueta vX.Y.Z se compilan los paquetes de Windows y Linux y se crea un BORRADOR de
+# Al crear una etiqueta vX.Y.Z (con git push o publicando una release nueva desde la web) se compilan los paquetes de Windows y Linux y se crea un BORRADOR de
 # release con ellos y SHA256SUMS.txt (publicarlo es un paso manual). macOS no bloquea la release: los
 # runners de macOS pueden no estar disponibles en repos privados; cuando termina, añade sus zips y
 # actualiza SHA256SUMS.txt.
@@ -117,5 +117,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
-            --title "VM Vault ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+          # Si la release ya existe (creada desde la web de GitHub junto con la etiqueta), se le añaden los archivos.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "VM Vault ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+              --title "VM Vault ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+          fi
