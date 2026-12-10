@@ -39,6 +39,30 @@ public static class ServerWeb
         return ServerEndpoints.BuildUrl(m.ServerType ?? ServerType.Other, host, out _);
     }
 
+    /// <summary>
+    /// noVNC console of a Proxmox guest in the server's web interface (the same page Proxmox opens from «Consola»).
+    /// Null if the server has no address.
+    /// </summary>
+    public static string? ConsoleUrl(Machine guest, Machine? server)
+    {
+        if (server is null || UrlOf(server) is not { } url || !Uri.TryCreate(url, UriKind.Absolute, out var u)) return null;
+        if (guest.ExternalId?.Split('/') is not [var type and ("qemu" or "lxc"), var vmid] || !int.TryParse(vmid, out var id)) return null;
+        var q = $"console={(type == "lxc" ? "lxc" : "kvm")}&novnc=1&vmid={id}&vmname={Uri.EscapeDataString(guest.Detected.Name)}";
+        if (!string.IsNullOrEmpty(guest.Node)) q += $"&node={Uri.EscapeDataString(guest.Node)}";
+        return $"{u.Scheme}://{u.Authority}/?{q}&resize=off";
+    }
+
+    /// <summary>Starting values for a new Proxmox API token credential.</summary>
+    public static void PrefillApiToken(Machine server, Credential c)
+    {
+        c.AccountType = AccountType.ApiToken;
+        c.Title = "Token de API";
+        c.Username = "root@pam!vmvault";
+        c.Service = "API";
+        c.Url = UrlOf(server);
+        if (Uri.TryCreate(c.Url, UriKind.Absolute, out var u)) c.Port = u.Port;
+    }
+
     /// <summary>New credentials of a server start as a web login for its interface .</summary>
     public static void PrefillCredential(Machine server, Credential c)
     {

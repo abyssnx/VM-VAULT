@@ -11,11 +11,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
   - La ficha muestra tipo, dirección que se abre (copiable), credenciales, notas y categorías; oculta Red, Hardware, Snapshots y los controles de encendido, que no aplican.
   - Las credenciales nuevas de un servidor se rellenan como acceso web (URL, puerto y usuario habitual: `root` en Proxmox y ESXi, `administrator@vsphere.local` en vCenter). La contraseña siempre la introduce el usuario.
   - Los servidores se cuentan aparte en Inicio (no suman en «Total de máquinas») y no aparecen en «Todas las máquinas»; sí en Favoritos, búsqueda y Ctrl+K.
+- **Inventario de Proxmox VE por API (solo lectura)**: pestaña «Máquinas» en la ficha de un servidor Proxmox VE.
+  - «Añadir token de API…» guarda el token como credencial cifrada del servidor (nuevo tipo de cuenta «Token de API»: usuario `usuario@realm!nombre`, contraseña el secreto), con instrucciones para crearlo con el rol PVEAuditor.
+  - «Leer máquinas» consulta `/version` y `/cluster/resources` y crea o actualiza una ficha por VM (QEMU) y contenedor (LXC): nombre, estado, nodo, vCPU, RAM y disco. Las plantillas se omiten.
+  - Las fichas leídas aparecen en la pestaña del servidor y en «Todas las máquinas», con credenciales y notas propias. Si una máquina desaparece de Proxmox se marca «No encontrada»; nunca se borra.
+  - Botón «Consola» (ficha, listado y menú contextual): abre la consola noVNC de la máquina en la interfaz web de Proxmox.
+  - Certificado autofirmado: VM Vault muestra la huella SHA-256 y, si la confirmas, confía solo en ese certificado y solo para ese servidor («Olvidar» lo retira).
 
 ### Cambiado
-- **Esquema de la bóveda v2**: los registros pueden usar `Hypervisor = Server` y `ServerType`. Al desbloquear una bóveda v1 se marca como v2 sin tocar los registros; las versiones anteriores la rechazan con un mensaje claro en lugar de fallar al leer un servidor. Verificar una copia de seguridad no la modifica.
+- **Esquema de la bóveda v2**: los registros pueden usar `Hypervisor = Server`/`Proxmox`, `ServerType`, `ParentServerId`, `Node`, `PinnedCertificate` y el tipo de cuenta `ApiToken`. Al desbloquear una bóveda v1 se marca como v2 sin tocar los registros; las versiones anteriores la rechazan con un mensaje claro en lugar de fallar al leer un servidor. Verificar una copia de seguridad no la modifica.
 
 ### Seguridad
+- Cliente de Proxmox de solo lectura: solo peticiones GET, sin redirecciones, TLS siempre verificado (o certificado fijado por el usuario) y mensajes de error sin el token.
 - Las direcciones de servidor solo admiten `http`/`https` y rechazan usuario o contraseña dentro de la URL, espacios y hosts que empiezan por `-`.
 
 ## [0.7.0] - 2026-12-09

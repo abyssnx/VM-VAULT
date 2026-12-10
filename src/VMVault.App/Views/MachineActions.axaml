@@ -7,6 +7,9 @@
     <Button Classes="icon" ToolTip.Tip="Abrir interfaz web" AutomationProperties.Name="Abrir interfaz web" Command="{Binding OpenWebCommand}" IsVisible="{Binding IsServer}">
         <ic:SymbolIcon Symbol="Globe"/>
     </Button>
+    <Button Classes="icon" ToolTip.Tip="Consola en Proxmox" AutomationProperties.Name="Consola en Proxmox" Command="{Binding OpenConsoleCommand}" IsVisible="{Binding IsRemoteGuest}">
+        <ic:SymbolIcon Symbol="WindowConsole"/>
+    </Button>
     <StackPanel Orientation="Horizontal" IsVisible="{Binding CanControl}">
         <Button Classes="icon" ToolTip.Tip="Iniciar" AutomationProperties.Name="Iniciar" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}">
             <ic:SymbolIcon Symbol="Play"/>

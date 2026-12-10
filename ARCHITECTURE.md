@@ -54,7 +54,9 @@ Los hosts que se administran por navegador (Proxmox VE, ESXi, vCenter…) son re
 
 Introducen el **esquema v2** de la bóveda: los valores nuevos del enumerado no los entiende una versión anterior, así que `VaultService` llama a `VaultStore.UpgradeSchema()` al desbloquear la bóveda de trabajo (solo cambia el marcador; los registros v1 son válidos en v2). `VaultStore.Open` no migra, para que verificar una copia no la modifique.
 
-Siguiente paso previsto: inventario de solo lectura de Proxmox VE por su API REST, con el token de API guardado como secreto cifrado.
+### Proxmox VE por API
+
+`ProxmoxClient` (Hypervisors) es un cliente HTTP de solo lectura (`/api2/json/version` y `/cluster/resources?type=vm`) autenticado con un token de API. `ProxmoxService` (Presentation) descifra el secreto del token (credencial `ApiToken` del servidor) solo para construir la cabecera, y fusiona el resultado con `InventorySync.Merge` usando como conjunto únicamente las fichas de ese servidor (`ParentServerId`), de modo que dos servidores con el mismo `vmid` no se pisan y nunca se borran fichas. Las máquinas leídas usan `Hypervisor = Proxmox`, `ExternalId = "qemu/100"` y `Node`. No es un `IHypervisorProvider`: depende de un registro de servidor y de un secreto, no de una herramienta local, y no admite acciones.
 
 ## Flujo de arranque
 

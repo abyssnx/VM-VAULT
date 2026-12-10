@@ -63,7 +63,9 @@ El módulo Hyper-V ejecuta `powershell.exe` con scripts constantes. El único va
 
 - VM Vault solo guarda y abre la dirección de la interfaz web; no se conecta al servidor ni envía credenciales. El usuario copia la contraseña desde la credencial y la pega en el navegador.
 - Las direcciones solo admiten `http`/`https`; se rechazan URL con usuario o contraseña incrustados (`https://root:clave@…`), espacios y hosts que empiezan por `-`. La URL se vuelve a validar justo antes de abrir el navegador.
-- Proxmox y ESXi usan certificados autofirmados por defecto: la advertencia y la decisión de confiar en ellos quedan en el navegador.
+- Proxmox y ESXi usan certificados autofirmados por defecto: en el navegador, la advertencia y la decisión quedan en el navegador.
+- **API de Proxmox (solo lectura).** El token se guarda como credencial cifrada del servidor. Su secreto se descifra solo para construir la cabecera `Authorization` de las peticiones; esa cabecera es una cadena gestionada que no puede ponerse a cero (misma limitación que mostrar o copiar una contraseña) y no se registra en ningún sitio. Solo se hacen peticiones GET, sin redirecciones. Se recomienda un token con el rol PVEAuditor: VM Vault no necesita más.
+- **TLS con Proxmox.** El certificado se verifica siempre. Si el sistema no confía en él, VM Vault muestra su huella SHA-256 y, solo si el usuario la confirma, guarda esa huella en el registro del servidor y acepta exactamente ese certificado para ese servidor. Un certificado distinto vuelve a preguntar. Nunca se desactiva la validación de forma general.
 
 ## Importación y exportación
 

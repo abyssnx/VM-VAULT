@@ -37,6 +37,9 @@ public sealed partial class MainViewModel : ObservableObject
     public IPlatformInfo Platform { get; }
     public IIdleMonitor Idle { get; }
     public ISessionLockMonitor SessionLock { get; }
+    ProxmoxService? _proxmox;
+    /// <summary>Read-only Proxmox VE inventory (created on first use; no extra registration needed).</summary>
+    public ProxmoxService Proxmox => _proxmox ??= new ProxmoxService(Vault);
 
     public IReadOnlyList<NavItem> Nav { get; } =
     [
@@ -139,7 +142,7 @@ public sealed partial class MainViewModel : ObservableObject
         CurrentPage = page switch
         {
             NavPage.Dashboard => new DashboardViewModel(this),
-            NavPage.AllMachines => new MachinesViewModel(this, "Todas las máquinas", m => m.Hypervisor == HypervisorKind.Manual || (m.IsInventoried && Inventory.IsEnabled(m.Hypervisor))),
+            NavPage.AllMachines => new MachinesViewModel(this, "Todas las máquinas", m => m.Hypervisor == HypervisorKind.Manual || m.IsRemoteGuest || (m.IsInventoried && Inventory.IsEnabled(m.Hypervisor))),
             NavPage.VMware => new MachinesViewModel(this, "VMware Workstation", m => m.Hypervisor == HypervisorKind.VMware),
             NavPage.VirtualBox => new MachinesViewModel(this, "Oracle VirtualBox", m => m.Hypervisor == HypervisorKind.VirtualBox),
             NavPage.HyperV => new MachinesViewModel(this, "Microsoft Hyper-V", m => m.Hypervisor == HypervisorKind.HyperV),

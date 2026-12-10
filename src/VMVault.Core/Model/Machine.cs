@@ -46,6 +46,12 @@ public sealed class Machine
     public string? WebUrl { get; set; }
     /// <summary>Only for <see cref="HypervisorKind.Server"/> records.</summary>
     public ServerType? ServerType { get; set; }
+    /// <summary>Server: SHA-256 of a self-signed TLS certificate the user accepted for API access (hex, no separators).</summary>
+    public string? PinnedCertificate { get; set; }
+    /// <summary>Proxmox guests: the server record they were read from.</summary>
+    public Guid? ParentServerId { get; set; }
+    /// <summary>Proxmox guests: cluster node currently running them (changes on migration).</summary>
+    public string? Node { get; set; }
 
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime? LastSeenUtc { get; set; }
@@ -57,5 +63,7 @@ public sealed class Machine
     public bool IsManual => Hypervisor == HypervisorKind.Manual;
     public bool IsServer => Hypervisor == HypervisorKind.Server;
     /// <summary>True when a local hypervisor provider detects and controls this record (not manual machines or remote servers).</summary>
-    public bool IsInventoried => Hypervisor is not (HypervisorKind.Manual or HypervisorKind.Server);
+    public bool IsInventoried => Hypervisor is not (HypervisorKind.Manual or HypervisorKind.Server or HypervisorKind.Proxmox);
+    /// <summary>VM or container read from a remote server's API (read-only in VM Vault).</summary>
+    public bool IsRemoteGuest => Hypervisor == HypervisorKind.Proxmox;
 }

@@ -299,6 +299,8 @@
                     <Button Content="SSH" Command="{Binding SshCommand}" IsVisible="{Binding CanSsh}" Margin="2,0" ToolTip.Tip="Abrir una sesión SSH en el terminal"/>
                     <Button Content="RDP" Command="{Binding RdpCommand}" IsVisible="{Binding CanRdp}" Margin="2,0" ToolTip.Tip="Abrir el cliente de escritorio remoto"/>
                     <Button Content="Web" Command="{Binding WebCommand}" Margin="2,0" ToolTip.Tip="Abrir en el navegador" IsVisible="{Binding !IsServer}"/>
+                    <Button Classes="accent" Content="Consola" Command="{Binding ConsoleCommand}" Margin="2,0" IsVisible="{Binding IsRemoteGuest}"
+                            ToolTip.Tip="Abrir la consola de esta máquina en la interfaz web de Proxmox"/>
                     <Button Classes="accent" Content="Abrir interfaz web" Command="{Binding WebCommand}" Margin="2,0" IsVisible="{Binding IsServer}"
                             ToolTip.Tip="{Binding EffectiveWebUrl}"/>
                     <Button Classes="icon" ToolTip.Tip="Consultar hipervisor (IP, snapshots, estado)" AutomationProperties.Name="Consultar hipervisor" Command="{Binding RefreshDetailsCommand}" Margin="8,0,0,0"
@@ -433,6 +435,61 @@
                         </ScrollViewer>
                     </DockPanel>
                 </TabItem>
+                <TabItem Header="Máquinas" IsVisible="{Binding IsProxmox}">
+                    <DockPanel Margin="0,12,0,0">
+                        <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,12">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Añadir token de API…" Command="{Binding AddApiTokenCommand}" Margin="0,0,8,0" IsVisible="{Binding !HasToken}"/>
+                                    <Button Classes="accent" Content="Leer máquinas" Command="{Binding SyncProxmoxCommand}"
+                                            ToolTip.Tip="Consulta la API de Proxmox (solo lectura) y actualiza las fichas de sus VMs y contenedores"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Inventario por API (solo lectura)" Classes="h2"/>
+                                    <TextBlock Classes="small" TextWrapping="Wrap">
+                                        <Run Text="Token: "/><Run Text="{Binding TokenText, Mode=OneWay}" FontFamily="{DynamicResource MonoFont}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding ProxmoxStatus}" Classes="muted small" TextWrapping="Wrap"/>
+                                    <DockPanel IsVisible="{Binding HasPinnedCertificate}" Margin="0,4,0,0">
+                                        <Button DockPanel.Dock="Right" Classes="flat" Content="Olvidar" Command="{Binding ForgetCertificateCommand}" Padding="6,2"/>
+                                        <TextBlock Classes="muted small" TextWrapping="Wrap" VerticalAlignment="Center">
+                                            <Run Text="Certificado de confianza (SHA-256): "/><Run Text="{Binding PinnedCertificate, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </DockPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Grid>
+                            <DataGrid Classes="machines" ItemsSource="{Binding Guests}" SelectionMode="Single" RowHeight="{DynamicResource RowHeight}" IsReadOnly="True"
+                                      IsVisible="{Binding Guests.Count, Converter={StaticResource Truthy}}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="Nombre" Width="2*" SortMemberPath="Name">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                            <Button Classes="flat" Content="{Binding Name}" Command="{Binding OpenCommand}" Padding="4,2" FontWeight="SemiBold"/>
+                                        </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Id · nodo" Binding="{Binding GuestText}" Width="*"/>
+                                    <DataGridTemplateColumn Header="Estado" Width="140" SortMemberPath="State">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse Classes="dot" Classes.running="{Binding StateRunning}" Classes.paused="{Binding StatePaused}" Classes.missing="{Binding StateMissing}" Margin="0,0,8,0"/>
+                                                <TextBlock Text="{Binding StateText}"/>
+                                            </StackPanel>
+                                        </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Recursos" Binding="{Binding Hardware}" Width="*"/>
+                                    <DataGridTextColumn Header="Credenciales" Binding="{Binding CredentialCount}" Width="120"/>
+                                    <DataGridTemplateColumn Header="" Width="60">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate><v:MachineActions VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Center" Margin="0,24,0,0"
+                                       IsVisible="{Binding Guests.Count, Converter={StaticResource Truthy}, ConverterParameter=not}"
+                                       Text="Añade un token de API y pulsa «Leer máquinas». Las VMs y contenedores aparecen aquí y en «Todas las máquinas» con su propia ficha para guardar credenciales y notas. VM Vault no enciende, apaga ni modifica nada en Proxmox."/>
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
                 <TabItem Header="Red" IsVisible="{Binding IsInventoried}">
                     <StackPanel Margin="0,12,0,0">
                         <DataGrid ItemsSource="{Binding Adapters}" MaxHeight="320">
@@ -447,7 +504,7 @@
                         <SelectableTextBlock Text="{Binding DetectedIps}" Classes="mono" TextWrapping="Wrap"/>
                     </StackPanel>
                 </TabItem>
-                <TabItem Header="Hardware" IsVisible="{Binding IsInventoried}">
+                <TabItem Header="Hardware" IsVisible="{Binding HasHardware}">
                     <StackPanel Margin="0,12,0,0">
                         <StackPanel Orientation="Horizontal">
                             <Border Classes="card" Width="200" Margin="0,0,12,0"><StackPanel><TextBlock Text="vCPU" Classes="muted"/><TextBlock Text="{Binding Cpu}" Classes="stat"/></StackPanel></Border>

@@ -31,7 +31,7 @@
 15. Exportación de la documentación de una máquina a Markdown, sin contraseñas.
 16. ~~Proveedor Hyper-V~~ (0.4.0).
 17. ~~WSL y Docker~~ (0.5.0).
-18. ~~Apartado «Servidores» con acceso web~~ (sin publicar: Proxmox VE/Backup, ESXi, vCenter, XCP-ng, cortafuegos, NAS). **Siguiente paso:** inventario de solo lectura de Proxmox VE por API REST con token de API cifrado en la bóveda (nodos, VMs y contenedores con estado); después ESXi/vSphere, QEMU/KVM (libvirt por SSH), EVE-NG. GNS3 local (API en `localhost:3080`) cuando haya una instalación para probar.
+18. ~~Apartado «Servidores» con acceso web~~ (sin publicar: Proxmox VE/Backup, ESXi, vCenter, XCP-ng, cortafuegos, NAS). ~~Inventario de solo lectura de Proxmox VE por API~~ (sin publicar). **Siguiente:** IPs de las VMs de Proxmox vía QEMU guest agent, acciones iniciar/apagar con un token con VM.PowerMgmt (con confirmación), y lectura de ESXi/vSphere, QEMU/KVM (libvirt por SSH), EVE-NG. GNS3 local (API en `localhost:3080`) cuando haya una instalación para probar.
 
 ## Verificación pendiente
 | Qué | Cómo |

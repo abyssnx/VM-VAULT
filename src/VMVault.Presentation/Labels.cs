@@ -33,7 +33,7 @@ public static class Labels
 
     public static string Hypervisor(HypervisorKind k) => k switch
     {
-        HypervisorKind.VirtualBox => "VirtualBox", HypervisorKind.VMware => "VMware", HypervisorKind.HyperV => "Hyper-V", HypervisorKind.Wsl => "WSL", HypervisorKind.Docker => "Docker", HypervisorKind.Server => "Servidor", _ => "Manual",
+        HypervisorKind.VirtualBox => "VirtualBox", HypervisorKind.VMware => "VMware", HypervisorKind.HyperV => "Hyper-V", HypervisorKind.Wsl => "WSL", HypervisorKind.Docker => "Docker", HypervisorKind.Server => "Servidor", HypervisorKind.Proxmox => "Proxmox", _ => "Manual",
     };
 
     public static string Server(ServerType t) => ServerEndpoints.For(t).Title;
@@ -51,7 +51,7 @@ public static class Labels
     {
         AccountType.LocalUser => "Usuario local", AccountType.LocalAdmin => "Administrador local", AccountType.Root => "root",
         AccountType.DomainUser => "Usuario de dominio", AccountType.DomainAdmin => "Administrador de dominio", AccountType.Ssh => "SSH",
-        AccountType.Rdp => "RDP", AccountType.WebApp => "Aplicación web", AccountType.Database => "Base de datos", _ => "Personalizada",
+        AccountType.Rdp => "RDP", AccountType.WebApp => "Aplicación web", AccountType.Database => "Base de datos", AccountType.ApiToken => "Token de API", _ => "Personalizada",
     };
 
     public static string Size(long? bytes) => bytes switch
