@@ -26,6 +26,7 @@ Write-Host "-- Publish (self-contained win-x64)"
 dotnet publish "$root\src\VMVault.App\VMVault.App.csproj" -c $Configuration -r win-x64 --self-contained true `
     -p:DebugType=none -p:SatelliteResourceLanguages=es -o $pub
 if ($LASTEXITCODE) { throw "Publish fallido" }
+Copy-Item "$root\LICENSE" "$pub\LICENSE.txt"   # MIT: el aviso viaja con el instalador y la portable
 
 Write-Host "-- Portable ZIP"
 $portable = "$art\portable\VMVault"

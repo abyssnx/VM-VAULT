@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- UI-agnostic application layer: services and view models shared by every desktop front end. No UI framework references. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>VMVault.Presentation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VMVault.Core\VMVault.Core.csproj" />
+    <ProjectReference Include="..\VMVault.Security\VMVault.Security.csproj" />
+    <ProjectReference Include="..\VMVault.Infrastructure\VMVault.Infrastructure.csproj" />
+    <ProjectReference Include="..\VMVault.Hypervisors\VMVault.Hypervisors.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+</Project>

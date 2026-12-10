@@ -16,7 +16,11 @@ namespace VMVault.Infrastructure;
 public sealed class VaultStore : IDisposable
 {
     public const string KindMachine = "machine", KindCredential = "credential", KindCategory = "category";
-    const int SchemaVersion = 1;
+    /// <summary>
+    /// v1: 0.1.0–0.7.0. v2: machine records may use <c>Hypervisor = "Server"</c> and <c>ServerType</c> (remote servers);
+    /// earlier versions cannot read those values, so they must refuse the file instead of failing on a record.
+    /// </summary>
+    public const int SchemaVersion = 2;
 
     static readonly JsonSerializerOptions Json = new()
     {
@@ -71,6 +75,23 @@ public sealed class VaultStore : IDisposable
         }
         catch (SqliteException) { db.Dispose(); throw new VaultFormatException("El archivo no es una base de datos de bóveda válida."); }
         catch { db.Dispose(); throw; }
+    }
+
+    /// <summary>Schema stored in the file (1 for vaults created before 0.8.0 and not yet upgraded).</summary>
+    public int StoredSchema => BitConverter.ToInt32(GetMeta(_db, "schema")!);
+
+    /// <summary>
+    /// Migrates the open vault to <see cref="SchemaVersion"/>. v1 → v2 only adds optional fields and enum values, so the
+    /// records stay as they are and only the version marker changes. Called for the working vault, never for a backup
+    /// being verified, so verifying a copy does not modify it.
+    /// </summary>
+    public void UpgradeSchema()
+    {
+        _ = Key;
+        if (StoredSchema >= SchemaVersion) return;
+        using var tx = _db.BeginTransaction();
+        SetMeta(_db, tx, "schema", BitConverter.GetBytes(SchemaVersion));
+        tx.Commit();
     }
 
     // ---------------- records ----------------

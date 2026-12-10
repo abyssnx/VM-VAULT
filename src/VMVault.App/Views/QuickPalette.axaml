@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ic="using:FluentIcons.Avalonia"
+        x:Class="VMVault.App.Views.QuickPalette"
+        Title="Búsqueda rápida" Width="640" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent">
+    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="12"
+            BoxShadow="0 2 18 0 #73000000">
+        <StackPanel>
+            <TextBox x:Name="Query" Padding="10,8" FontSize="15" AutomationProperties.Name="Búsqueda rápida" PlaceholderText="Buscar credenciales y máquinas"/>
+            <ListBox x:Name="Results" MaxHeight="380" Margin="0,8,0,0" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Resultados">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="2,3" AutomationProperties.Name="{Binding Title}">
+                            <ic:SymbolIcon DockPanel.Dock="Left" Symbol="{Binding Glyph, Converter={StaticResource Glyph}}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Hint}" Classes="muted" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Subtitle}" Classes="muted small" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="Empty" Text="Sin resultados" Classes="muted" Margin="6,10" IsVisible="False"/>
+            <TextBlock Classes="muted small" Margin="4,8,4,0" TextWrapping="Wrap"
+                       Text="Intro: copiar contraseña / abrir máquina · Ctrl+U: copiar usuario · Ctrl+O: abrir ficha · Esc: cerrar"/>
+        </StackPanel>
+    </Border>
+</Window>

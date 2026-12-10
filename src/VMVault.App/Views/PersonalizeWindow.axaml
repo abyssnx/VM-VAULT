@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ic="using:FluentIcons.Avalonia"
+        x:Class="VMVault.App.Views.PersonalizeWindow"
+        Title="Personaliza VM Vault" Width="860" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="28,22,28,22">
+        <TextBlock Text="Organiza VM Vault a tu manera" Classes="h1"/>
+        <TextBlock Classes="muted" Margin="0,2,0,16"
+                   Text="Elige un estilo de partida y ajusta lo que quieras. Los cambios se ven al momento y puedes volver aquí desde Configuración → Personalización."/>
+
+        <ItemsControl ItemsSource="{Binding Presets}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Command="{Binding $parent[Window].DataContext.ApplyPresetCommand}" CommandParameter="{Binding Key}"
+                            Margin="0,0,10,0" Padding="14,12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Title}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="{Binding Glyph, Converter={StaticResource Glyph}}" Classes="accent" FontSize="20" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Description}" Classes="muted small" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Classes="card" Margin="0,16,0,0">
+            <ContentControl Content="{Binding}" Focusable="False"/>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button x:Name="KeepButton" Content="Mantener la configuración actual" Margin="0,0,8,0" IsCancel="True"/>
+            <Button x:Name="StartButton" Content="Empezar" Classes="accent" IsDefault="True" MinWidth="120"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
