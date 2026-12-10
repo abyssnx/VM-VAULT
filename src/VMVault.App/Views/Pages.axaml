@@ -49,7 +49,7 @@
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                                                         <TextBlock Classes="small" Foreground="{DynamicResource MutedBrush}">
-                                                            <Run Text="{Binding Hypervisor, Converter={StaticResource LabelText}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding State, Converter={StaticResource LabelText}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding IpText, Mode=OneWay}"/>
+                                                            <Run Text="{Binding KindText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding StateText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding IpText, Mode=OneWay}"/>
                                                         </TextBlock>
                                                     </StackPanel>
                                                 </StackPanel>
@@ -120,7 +120,9 @@
                     <Button Content="Crear laboratorio…" Command="{Binding CreateLabCommand}" Margin="0,0,8,0" IsVisible="{Binding AllowAdd}"
                             ToolTip.Tip="Crea varias fichas de golpe a partir de una plantilla (Active Directory, pentesting…)"/>
                     <Button Content="Añadir máquina manual" Command="{Binding AddManualCommand}" Margin="0,0,8,0" IsVisible="{Binding AllowAdd}"/>
-                    <Button Classes="accent" Content="Actualizar inventario" Command="{Binding RefreshInventoryCommand}"/>
+                    <Button Classes="accent" Content="Añadir servidor…" Command="{Binding AddServerCommand}" IsVisible="{Binding IsServerList}"
+                            ToolTip.Tip="Proxmox VE, ESXi, vCenter u otra consola de administración web"/>
+                    <Button Classes="accent" Content="Actualizar inventario" Command="{Binding RefreshInventoryCommand}" IsVisible="{Binding ShowsInventory}"/>
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" Classes="h1"/>
@@ -131,7 +133,7 @@
                 <ToggleButton DockPanel.Dock="Right" ToolTip.Tip="Vista de tarjetas" AutomationProperties.Name="Vista de tarjetas" IsChecked="{Binding CardView}" Padding="10,6">
                     <ic:SymbolIcon Symbol="Grid" FontSize="17"/>
                 </ToggleButton>
-                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StateFilters}" SelectedItem="{Binding StateFilter}" Width="190" Margin="8,0" AutomationProperties.Name="Filtrar por estado"/>
+                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StateFilters}" SelectedItem="{Binding StateFilter}" Width="190" Margin="8,0" AutomationProperties.Name="Filtrar por estado" IsVisible="{Binding ShowsInventory}"/>
                 <TextBox Text="{Binding Search}" PlaceholderText="Filtrar por nombre, IP, usuario, etiqueta, SO o MAC" AutomationProperties.Name="Filtrar máquinas"/>
             </DockPanel>
 
@@ -152,16 +154,16 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Hipervisor" Width="120" SortMemberPath="Hypervisor">
+                        <DataGridTemplateColumn Header="Tipo" Width="120" SortMemberPath="KindText">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <Border Classes="chip"><TextBlock Text="{Binding Hypervisor, Converter={StaticResource LabelText}}" FontSize="12"/></Border>
+                                <Border Classes="chip"><TextBlock Text="{Binding KindText}" FontSize="12"/></Border>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridTemplateColumn Header="Estado" Width="140" SortMemberPath="State">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Ellipse Classes="dot" Classes.running="{Binding StateRunning}" Classes.paused="{Binding StatePaused}" Classes.missing="{Binding StateMissing}" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding State, Converter={StaticResource LabelText}}"/>
+                                    <TextBlock Text="{Binding StateText}"/>
                                 </StackPanel>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
@@ -177,9 +179,8 @@
 
                 <StackPanel Classes="empty" IsVisible="{Binding Items.Count, Converter={StaticResource Truthy}, ConverterParameter=not}">
                     <ic:SymbolIcon Symbol="Window" FontSize="44" Classes="muted" HorizontalAlignment="Center"/>
-                    <TextBlock Text="No hay máquinas que mostrar" Classes="h2" HorizontalAlignment="Center" Margin="0,14,0,4"/>
-                    <TextBlock Classes="muted" TextAlignment="Center"
-                               Text="Pulsa «Actualizar inventario» para leer tus hipervisores, añade una máquina manual o cambia el filtro."/>
+                    <TextBlock Text="No hay nada que mostrar" Classes="h2" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                    <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="520" Text="{Binding EmptyText}"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding CardView}">
@@ -198,7 +199,7 @@
                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                         </DockPanel>
                                         <TextBlock Classes="small" Foreground="{DynamicResource MutedBrush}" Margin="17,2,0,8">
-                                            <Run Text="{Binding Hypervisor, Converter={StaticResource LabelText}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding State, Converter={StaticResource LabelText}, Mode=OneWay}"/>
+                                            <Run Text="{Binding KindText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding StateText, Mode=OneWay}"/>
                                         </TextBlock>
                                         <TextBlock Text="{Binding Os}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Text="{Binding Ip}" Classes="mono" Margin="0,2"/>
@@ -297,8 +298,11 @@
                     <v:MachineActions DataContext="{Binding Row}" Margin="0,0,8,0"/>
                     <Button Content="SSH" Command="{Binding SshCommand}" IsVisible="{Binding CanSsh}" Margin="2,0" ToolTip.Tip="Abrir una sesión SSH en el terminal"/>
                     <Button Content="RDP" Command="{Binding RdpCommand}" IsVisible="{Binding CanRdp}" Margin="2,0" ToolTip.Tip="Abrir el cliente de escritorio remoto"/>
-                    <Button Content="Web" Command="{Binding WebCommand}" Margin="2,0" ToolTip.Tip="Abrir en el navegador"/>
-                    <Button Classes="icon" ToolTip.Tip="Consultar hipervisor (IP, snapshots, estado)" AutomationProperties.Name="Consultar hipervisor" Command="{Binding RefreshDetailsCommand}" Margin="8,0,0,0">
+                    <Button Content="Web" Command="{Binding WebCommand}" Margin="2,0" ToolTip.Tip="Abrir en el navegador" IsVisible="{Binding !IsServer}"/>
+                    <Button Classes="accent" Content="Abrir interfaz web" Command="{Binding WebCommand}" Margin="2,0" IsVisible="{Binding IsServer}"
+                            ToolTip.Tip="{Binding EffectiveWebUrl}"/>
+                    <Button Classes="icon" ToolTip.Tip="Consultar hipervisor (IP, snapshots, estado)" AutomationProperties.Name="Consultar hipervisor" Command="{Binding RefreshDetailsCommand}" Margin="8,0,0,0"
+                            IsVisible="{Binding IsInventoried}">
                         <ic:SymbolIcon Symbol="ArrowClockwise"/>
                     </Button>
                     <Button Classes="icon" ToolTip.Tip="Favorita" AutomationProperties.Name="Favorita" Command="{Binding Row.ToggleFavoriteCommand}">
@@ -359,7 +363,33 @@
                                     </Grid>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+                            <Border Grid.Column="2" Classes="card" VerticalAlignment="Top" IsVisible="{Binding IsServer}">
+                                <StackPanel>
+                                    <TextBlock Text="Servidor" Classes="h2"/>
+                                    <TextBlock Text="Acceso a su interfaz de administración web." Classes="muted small"/>
+                                    <TextBlock Text="Tipo" Classes="label"/>
+                                    <ComboBox ItemsSource="{Binding ServerTypes}" SelectedItem="{Binding ServerKind}" HorizontalAlignment="Stretch" AutomationProperties.Name="Tipo de servidor">
+                                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}"/></DataTemplate></ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock Text="{Binding ServerHint}" Classes="muted small" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                    <TextBlock Text="Dirección que se abre" Classes="label"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="Copiar dirección" AutomationProperties.Name="Copiar dirección"
+                                                Command="{Binding CopyCommand}" CommandParameter="{Binding EffectiveWebUrl}">
+                                            <ic:SymbolIcon Symbol="Copy"/>
+                                        </Button>
+                                        <SelectableTextBlock Text="{Binding EffectiveWebUrl}" TextWrapping="Wrap" Classes="mono" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap" Margin="0,8,0,0"
+                                               Text="Se toma de «URL web». Si la dejas vacía, se usa la IP o el hostname con el puerto habitual del tipo elegido. Los certificados autofirmados (habituales en Proxmox y ESXi) los gestiona el navegador."/>
+                                    <TextBlock Text="Actividad" Classes="label"/>
+                                    <TextBlock Classes="small" TextWrapping="Wrap">
+                                        <Run Text="Añadido: "/><Run Text="{Binding Created, Mode=OneWay}"/><LineBreak/>
+                                        <Run Text="Último uso desde VM Vault: "/><Run Text="{Binding LastUsed, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Classes="card" VerticalAlignment="Top" IsVisible="{Binding !IsServer}">
                                 <StackPanel>
                                     <TextBlock Text="Datos del hipervisor" Classes="h2"/>
                                     <TextBlock Text="Detectados automáticamente; solo lectura." Classes="muted small"/>
@@ -403,7 +433,7 @@
                         </ScrollViewer>
                     </DockPanel>
                 </TabItem>
-                <TabItem Header="Red">
+                <TabItem Header="Red" IsVisible="{Binding IsInventoried}">
                     <StackPanel Margin="0,12,0,0">
                         <DataGrid ItemsSource="{Binding Adapters}" MaxHeight="320">
                             <DataGrid.Columns>
@@ -417,7 +447,7 @@
                         <SelectableTextBlock Text="{Binding DetectedIps}" Classes="mono" TextWrapping="Wrap"/>
                     </StackPanel>
                 </TabItem>
-                <TabItem Header="Hardware">
+                <TabItem Header="Hardware" IsVisible="{Binding IsInventoried}">
                     <StackPanel Margin="0,12,0,0">
                         <StackPanel Orientation="Horizontal">
                             <Border Classes="card" Width="200" Margin="0,0,12,0"><StackPanel><TextBlock Text="vCPU" Classes="muted"/><TextBlock Text="{Binding Cpu}" Classes="stat"/></StackPanel></Border>
@@ -433,7 +463,7 @@
                         </DataGrid>
                     </StackPanel>
                 </TabItem>
-                <TabItem Header="Snapshots">
+                <TabItem Header="Snapshots" IsVisible="{Binding IsInventoried}">
                     <StackPanel Margin="0,12,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Crear snapshot…" Command="{Binding TakeSnapshotCommand}" VerticalAlignment="Top" IsVisible="{Binding CanSnapshot}"/>

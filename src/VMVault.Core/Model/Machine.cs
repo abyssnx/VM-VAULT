@@ -44,6 +44,8 @@ public sealed class Machine
     public int? SshPort { get; set; }
     public int? RdpPort { get; set; }
     public string? WebUrl { get; set; }
+    /// <summary>Only for <see cref="HypervisorKind.Server"/> records.</summary>
+    public ServerType? ServerType { get; set; }
 
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime? LastSeenUtc { get; set; }
@@ -53,4 +55,7 @@ public sealed class Machine
     public IEnumerable<string> AllIps => ManualIps.Concat(Detected.IpAddresses).Distinct(StringComparer.OrdinalIgnoreCase);
     public string? PrimaryIp => AllIps.FirstOrDefault();
     public bool IsManual => Hypervisor == HypervisorKind.Manual;
+    public bool IsServer => Hypervisor == HypervisorKind.Server;
+    /// <summary>True when a local hypervisor provider detects and controls this record (not manual machines or remote servers).</summary>
+    public bool IsInventoried => Hypervisor is not (HypervisorKind.Manual or HypervisorKind.Server);
 }

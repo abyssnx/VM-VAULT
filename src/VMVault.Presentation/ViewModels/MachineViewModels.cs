@@ -15,6 +15,10 @@ public sealed partial class MachineRowViewModel(MainViewModel main, Machine m) :
     public string Name => m.Name;
     public HypervisorKind Hypervisor => m.Hypervisor;
     public MachineState State => m.State;
+    /// <summary>Chip text: server product (Proxmox VE, ESXi…) or hypervisor.</summary>
+    public string KindText => Labels.Kind(m);
+    public string StateText => m.IsServer ? "Acceso web" : Labels.State(m.State);
+    public bool IsServer => m.IsServer;
     public string? Ip => m.PrimaryIp;
     public string IpText => m.PrimaryIp ?? "sin IP";
     public string Os => m.OsVersion ?? m.Detected.OsType ?? "";
@@ -23,7 +27,7 @@ public sealed partial class MachineRowViewModel(MainViewModel main, Machine m) :
     public bool Favorite => m.Favorite;
     public int CredentialCount => main.Vault.Credentials.Count(c => c.MachineId == m.Id);
     public string Hardware => m.Detected.Cpus is null && m.Detected.MemoryMb is null ? "" : $"{m.Detected.Cpus} vCPU · {m.Detected.MemoryMb / 1024.0:0.#} GB";
-    public bool CanControl => !m.IsManual && m.State != MachineState.Missing;
+    public bool CanControl => m.IsInventoried && m.State != MachineState.Missing;
     public bool IsRunning => m.State is MachineState.Running or MachineState.Paused;
     // state classes for the coloured dot
     public bool StateRunning => m.State == MachineState.Running;
@@ -38,6 +42,19 @@ public sealed partial class MachineRowViewModel(MainViewModel main, Machine m) :
         m.Favorite = !m.Favorite;
         main.Vault.Save(m);
         OnPropertyChanged(nameof(Favorite));
+    }
+
+    /// <summary>Opens the server's web interface (Proxmox, ESXi…) in the default browser.</summary>
+    [RelayCommand]
+    void OpenWeb()
+    {
+        try
+        {
+            main.Connections.Web(ServerWeb.UrlOf(m) ?? throw new InvalidOperationException("Define la dirección web del servidor en su ficha."));
+            m.LastUsedUtc = DateTime.UtcNow;
+            main.Vault.Save(m);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { main.Notify(ex.Message); }
     }
 
     [RelayCommand]
@@ -57,7 +74,7 @@ public sealed partial class MachineRowViewModel(MainViewModel main, Machine m) :
 
     public void Changed()
     {
-        foreach (var p in new[] { nameof(State), nameof(StateRunning), nameof(StatePaused), nameof(StateMissing), nameof(Ip), nameof(IpText), nameof(IsRunning), nameof(CanControl), nameof(Name), nameof(Favorite), nameof(Category), nameof(Tags) })
+        foreach (var p in new[] { nameof(State), nameof(StateText), nameof(KindText), nameof(StateRunning), nameof(StatePaused), nameof(StateMissing), nameof(Ip), nameof(IpText), nameof(IsRunning), nameof(CanControl), nameof(Name), nameof(Favorite), nameof(Category), nameof(Tags) })
             OnPropertyChanged(p);
     }
 }
@@ -71,6 +88,12 @@ public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
 
     public string Title { get; }
     public bool AllowAdd { get; }
+    /// <summary>The Servidores page: "Añadir servidor" instead of manual machines, labs and inventory refresh.</summary>
+    public bool IsServerList { get; }
+    public bool ShowsInventory => !IsServerList;
+    public string EmptyText => IsServerList
+        ? "Añade tus servidores Proxmox, ESXi, vCenter u otras consolas web para abrirlas con un clic y guardar sus credenciales cifradas."
+        : "Pulsa «Actualizar inventario» para leer tus hipervisores, añade una máquina manual o cambia el filtro.";
     public ObservableCollection<MachineRowViewModel> Items { get; } = new();
     public IReadOnlyList<string> StateFilters { get; } = ["Todos los estados", "En ejecución", "Apagadas", "Suspendidas", "No encontradas"];
 
@@ -79,15 +102,15 @@ public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
     [ObservableProperty] bool _cardView;
     [ObservableProperty] MachineRowViewModel? _selected;
 
-    public MachinesViewModel(MainViewModel main, string title, Func<Machine, bool> scope, bool allowAdd = false, Category? category = null)
+    public MachinesViewModel(MainViewModel main, string title, Func<Machine, bool> scope, bool allowAdd = false, Category? category = null, bool serverList = false)
     {
-        _main = main; _scope = scope; _category = category; Title = title; AllowAdd = true;
+        _main = main; _scope = scope; _category = category; Title = title; IsServerList = serverList; AllowAdd = !serverList;
         _cardView = main.Settings.Current.MachinesView == "Cards";
         Refresh();
     }
 
     public int Count => Items.Count;
-    public string CountText => Count == 1 ? "1 máquina" : $"{Count} máquinas";
+    public string CountText => IsServerList ? (Count == 1 ? "1 servidor" : $"{Count} servidores") : Count == 1 ? "1 máquina" : $"{Count} máquinas";
 
     public void Refresh()
     {
@@ -123,7 +146,7 @@ public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
     {
         bool C(string? s) => s?.Contains(t, StringComparison.CurrentCultureIgnoreCase) == true;
         return C(m.Name) || C(m.Hostname) || C(m.Domain) || C(m.OsVersion) || C(m.Detected.OsType) || m.AllIps.Any(C)
-            || m.Tags.Any(C) || C(_main.CategoryName(m.CategoryId)) || C(Labels.Hypervisor(m.Hypervisor)) || C(m.ServicesAndPorts)
+            || m.Tags.Any(C) || C(_main.CategoryName(m.CategoryId)) || C(Labels.Hypervisor(m.Hypervisor)) || (m.ServerType is { } st && C(Labels.Server(st))) || C(m.WebUrl) || C(m.ServicesAndPorts)
             || m.Detected.Adapters.Any(a => C(a.Mac))
             || _main.Vault.Credentials.Any(c => c.MachineId == m.Id && (C(c.Username) || C(c.Title) || C(c.Domain)));
     }
@@ -136,6 +159,16 @@ public sealed partial class MachinesViewModel : ObservableObject, IRefreshable
         var m = new Machine { Hypervisor = HypervisorKind.Manual, DisplayName = name.Trim(), CategoryId = _category?.Id };
         _main.Vault.Save(m);
         _main.OpenMachine(m);
+    }
+
+    [RelayCommand]
+    async Task AddServer()
+    {
+        if (await _main.Dialogs.AddServerAsync() is not { } pick) return;
+        var m = ServerWeb.Create(pick, _category?.Id);
+        _main.Vault.Save(m);
+        _main.OpenMachine(m);
+        _main.Notify("Servidor añadido. Guarda su usuario y contraseña en «Credenciales».");
     }
 
     [RelayCommand]
@@ -173,6 +206,7 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     [ObservableProperty] string _sshPort;
     [ObservableProperty] string _rdpPort;
     [ObservableProperty] string _webUrl;
+    [ObservableProperty] ServerEndpoints.Info? _serverKind;
     [ObservableProperty] CategoryOption? _category;
     [ObservableProperty] bool _dirty;
     [ObservableProperty] int _tab;
@@ -185,9 +219,10 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
         _manualIps = string.Join(", ", m.ManualIps); _servicesAndPorts = m.ServicesAndPorts ?? ""; _tags = string.Join(", ", m.Tags);
         _notes = m.Notes; _sshPort = m.SshPort?.ToString() ?? ""; _rdpPort = m.RdpPort?.ToString() ?? ""; _webUrl = m.WebUrl ?? "";
         _category = CategoryOptions.FirstOrDefault(o => o.Id == m.CategoryId) ?? CategoryOptions[0];
+        _serverKind = m.ServerType is { } st ? ServerEndpoints.For(st) : null;
         _dirty = false;
         LoadCredentials();
-        if (!m.IsManual && m.State != MachineState.Missing) _ = RefreshDetails();
+        if (m.IsInventoried && m.State != MachineState.Missing) _ = RefreshDetails();
     }
 
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
@@ -197,11 +232,11 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     }
 
     public string Title => M.Name;
-    public string HypervisorText => Labels.Hypervisor(M.Hypervisor);
-    public string StateText => Labels.State(M.State);
-    public string? DetectedName => M.IsManual ? null : M.Detected.Name;
+    public string HypervisorText => Labels.Kind(M);
+    public string StateText => M.IsServer ? "" : Labels.State(M.State);
+    public string? DetectedName => M.IsInventoried ? M.Detected.Name : null;
     public string DetectedOs => M.Detected.OsType ?? "—";
-    public string DetectedIps => M.Detected.IpAddresses.Count == 0 ? (M.IsManual ? "—" : "No disponible (requiere VMware Tools / Guest Additions y máquina encendida)") : string.Join(", ", M.Detected.IpAddresses);
+    public string DetectedIps => M.Detected.IpAddresses.Count == 0 ? (!M.IsInventoried ? "—" : "No disponible (requiere VMware Tools / Guest Additions y máquina encendida)") : string.Join(", ", M.Detected.IpAddresses);
     public string Cpu => M.Detected.Cpus?.ToString() ?? "—";
     public string Memory => M.Detected.MemoryMb is { } mb ? $"{mb} MB" : "—";
     public IEnumerable<DiskInfo> Disks => M.Detected.Disks;
@@ -248,7 +283,14 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     public string Refreshed => Labels.Ago(M.Detected.RefreshedUtc);
     public bool IsMissing => M.State == MachineState.Missing;
     public bool IsManual => M.IsManual;
-    public string TargetHost => M.PrimaryIp ?? M.Hostname ?? "";
+    public bool IsServer => M.IsServer;
+    public bool IsInventoried => M.IsInventoried;
+    public IReadOnlyList<ServerEndpoints.Info> ServerTypes => ServerEndpoints.All;
+    public string ServerHint => ServerKind?.Hint ?? "";
+    /// <summary>Address the Web button opens: the saved URL, or the product's default page on the host.</summary>
+    public string EffectiveWebUrl => ServerWeb.UrlOf(M) ?? "—";
+    partial void OnServerKindChanged(ServerEndpoints.Info? value) => OnPropertyChanged(nameof(ServerHint));
+    public string TargetHost => M.PrimaryIp ?? M.Hostname ?? (M.IsServer ? ServerEndpoints.HostOf(M.WebUrl) : null) ?? "";
     public string Subtitle => string.Join(" · ", new[] { HypervisorText, StateText, TargetHost }.Where(s => s.Length > 0));
 
     void LoadCredentials()
@@ -263,7 +305,7 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
         LoadCredentials();
         Row.Changed();
         foreach (var p in new[] { nameof(Title), nameof(StateText), nameof(DetectedIps), nameof(Cpu), nameof(Memory), nameof(Disks), nameof(Adapters),
-                     nameof(Snapshots), nameof(CurrentSnapshot), nameof(CanSnapshot), nameof(ConfigPath), nameof(LastSeen), nameof(Refreshed), nameof(IsMissing), nameof(TargetHost), nameof(Subtitle), nameof(DetectedOs) })
+                     nameof(Snapshots), nameof(CurrentSnapshot), nameof(CanSnapshot), nameof(ConfigPath), nameof(LastSeen), nameof(Refreshed), nameof(IsMissing), nameof(TargetHost), nameof(Subtitle), nameof(DetectedOs), nameof(EffectiveWebUrl) })
             OnPropertyChanged(p);
         Dirty = false;
     }
@@ -291,10 +333,20 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
         M.Notes = Notes;
         M.SshPort = int.TryParse(SshPort, out var s) && s is > 0 and < 65536 ? s : null;
         M.RdpPort = int.TryParse(RdpPort, out var r) && r is > 0 and < 65536 ? r : null;
+        if (M.IsServer)
+        {
+            M.ServerType = ServerKind?.Type ?? M.ServerType;
+            if (!string.IsNullOrWhiteSpace(WebUrl))
+            {
+                if (ServerEndpoints.BuildUrl(M.ServerType ?? ServerType.Other, WebUrl, out var error) is not { } url) { _main.Notify(error!); return; }
+                WebUrl = url;
+            }
+        }
         M.WebUrl = NullIfEmpty(WebUrl);
         M.CategoryId = Category?.Id;
         _main.Vault.Save(M);
         OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(EffectiveWebUrl));
         Row.Changed();
         Dirty = false;
         _main.Notify("Cambios guardados.");
@@ -307,6 +359,7 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     async Task AddCredential()
     {
         var c = new Credential { MachineId = M.Id, Domain = string.IsNullOrWhiteSpace(Domain) ? null : Domain };
+        if (M.IsServer) ServerWeb.PrefillCredential(M, c);
         if (await _main.Dialogs.EditCredentialAsync(_main, c, isNew: true)) { _main.Vault.Save(c); LoadCredentials(); }
     }
 
@@ -314,10 +367,12 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     async Task Delete()
     {
         var creds = _main.Vault.Credentials.Count(c => c.MachineId == M.Id);
-        var msg = $"¿Eliminar «{M.Name}» de VM Vault?\n\nSe borrarán también sus {creds} credenciales y sus notas. La máquina virtual NO se modifica ni se elimina del hipervisor.";
-        if (!await _main.Dialogs.ConfirmAsync("Eliminar máquina", msg, warning: true)) return;
+        var msg = M.IsServer
+            ? $"¿Eliminar el servidor «{M.Name}» de VM Vault?\n\nSe borrarán también sus {creds} credenciales y sus notas. El servidor no se modifica."
+            : $"¿Eliminar «{M.Name}» de VM Vault?\n\nSe borrarán también sus {creds} credenciales y sus notas. La máquina virtual NO se modifica ni se elimina del hipervisor.";
+        if (!await _main.Dialogs.ConfirmAsync(M.IsServer ? "Eliminar servidor" : "Eliminar máquina", msg, warning: true)) return;
         _main.Vault.Delete(M);
-        _main.Notify("Máquina eliminada de VM Vault.");
+        _main.Notify(M.IsServer ? "Servidor eliminado de VM Vault." : "Máquina eliminada de VM Vault.");
         _main.BackCommand.Execute(null);
     }
 
@@ -335,7 +390,7 @@ public sealed partial class MachineDetailViewModel : ObservableObject, IRefresha
     void Rdp() => Try(() => _main.Connections.Rdp(Host(), M.RdpPort ?? 3389), "Abriendo el cliente de escritorio remoto. Copia la contraseña desde la credencial.");
 
     [RelayCommand]
-    void Web() => Try(() => _main.Connections.Web(string.IsNullOrWhiteSpace(M.WebUrl) ? $"https://{Host()}" : M.WebUrl!), null);
+    void Web() => Try(() => _main.Connections.Web(ServerWeb.UrlOf(M) ?? $"https://{Host()}"), null);
 
     [RelayCommand]
     void OpenFolder() { if (M.ConfigPath != null) Try(() => _main.Connections.OpenFolder(M.ConfigPath), null); }

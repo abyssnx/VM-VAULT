@@ -39,6 +39,7 @@ public sealed class VaultService(AppPaths paths)
     void Attach(VaultStore store)
     {
         _store = store;
+        store.UpgradeSchema();
         Reload();
         Unlocked?.Invoke();
     }

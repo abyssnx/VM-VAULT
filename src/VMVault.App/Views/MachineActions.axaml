@@ -2,7 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ic="using:FluentIcons.Avalonia"
              x:Class="VMVault.App.Views.MachineActions">
-    <!-- Start / stop / suspend / console for a MachineRowViewModel; shared by table, cards, dashboard and detail. -->
+    <!-- Start / stop / suspend / console (or the web interface of a server) for a MachineRowViewModel; shared by table, cards, dashboard and detail. -->
+    <StackPanel Orientation="Horizontal">
+    <Button Classes="icon" ToolTip.Tip="Abrir interfaz web" AutomationProperties.Name="Abrir interfaz web" Command="{Binding OpenWebCommand}" IsVisible="{Binding IsServer}">
+        <ic:SymbolIcon Symbol="Globe"/>
+    </Button>
     <StackPanel Orientation="Horizontal" IsVisible="{Binding CanControl}">
         <Button Classes="icon" ToolTip.Tip="Iniciar" AutomationProperties.Name="Iniciar" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}">
             <ic:SymbolIcon Symbol="Play"/>
@@ -16,5 +20,6 @@
         <Button Classes="icon" ToolTip.Tip="Abrir en el hipervisor" AutomationProperties.Name="Abrir en el hipervisor" Command="{Binding ConsoleCommand}">
             <ic:SymbolIcon Symbol="Open"/>
         </Button>
+    </StackPanel>
     </StackPanel>
 </UserControl>

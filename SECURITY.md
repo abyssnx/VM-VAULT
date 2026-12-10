@@ -59,6 +59,12 @@ El módulo Hyper-V ejecuta `powershell.exe` con scripts constantes. El único va
 - Las máquinas VMware cifradas necesitarían pasar la contraseña a `vmrun -vp`; no se admite a propósito.
 - La aplicación no modifica ni elimina máquinas virtuales: solo ejecuta las acciones que pides (iniciar, apagar, suspender, abrir).
 
+## Servidores remotos
+
+- VM Vault solo guarda y abre la dirección de la interfaz web; no se conecta al servidor ni envía credenciales. El usuario copia la contraseña desde la credencial y la pega en el navegador.
+- Las direcciones solo admiten `http`/`https`; se rechazan URL con usuario o contraseña incrustados (`https://root:clave@…`), espacios y hosts que empiezan por `-`. La URL se vuelve a validar justo antes de abrir el navegador.
+- Proxmox y ESXi usan certificados autofirmados por defecto: la advertencia y la decisión de confiar en ellos quedan en el navegador.
+
 ## Importación y exportación
 
 - La exportación es siempre la bóveda cifrada. No hay exportación en claro.

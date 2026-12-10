@@ -46,6 +46,16 @@ Dependencias entre capas: `App → Presentation → Infrastructure, Hypervisors,
 
 Las fichas no informadas pasan a estado *No encontrada*; nunca se borran automáticamente.
 
+## Servidores remotos
+
+Los hosts que se administran por navegador (Proxmox VE, ESXi, vCenter…) son registros `Machine` con `Hypervisor = Server` y `ServerType`. Así reutilizan la ficha, las credenciales, las notas, las categorías, los favoritos y la búsqueda sin duplicar modelo. No tienen proveedor en `InventoryService`, por lo que el inventario nunca los toca (`Machine.IsInventoried` es falso, igual que en las máquinas manuales).
+
+`ServerEndpoints.BuildUrl` (Core) convierte lo que escribe el usuario en la URL de la interfaz web con el puerto y la ruta de cada producto; `ServerWeb` (Presentation) crea el registro, calcula la URL de respaldo a partir de la IP y rellena las credenciales nuevas como acceso web. La apertura pasa por `IConnectionLauncher.Web`, que vuelve a validar `http`/`https`.
+
+Introducen el **esquema v2** de la bóveda: los valores nuevos del enumerado no los entiende una versión anterior, así que `VaultService` llama a `VaultStore.UpgradeSchema()` al desbloquear la bóveda de trabajo (solo cambia el marcador; los registros v1 son válidos en v2). `VaultStore.Open` no migra, para que verificar una copia no la modifique.
+
+Siguiente paso previsto: inventario de solo lectura de Proxmox VE por su API REST, con el token de API guardado como secreto cifrado.
+
 ## Flujo de arranque
 
 `Program.Main` → instancia única (mutex en Windows; archivo de bloqueo por usuario en `$XDG_RUNTIME_DIR` en Linux/macOS) y tubería con nombre restringida al usuario para traer al frente la instancia abierta → AppUserModelID (Windows) → Avalonia → `App.OnFrameworkInitializationCompleted`: contenedor DI → tema → icono de bandeja → `UnlockWindow`. Al desbloquear se crea `MainWindow`, se ejecuta la copia automática si toca y se actualiza el inventario. Al bloquear se cierra la base de datos, se pone a cero la clave, se limpia el portapapeles propio y se oculta la ventana principal.

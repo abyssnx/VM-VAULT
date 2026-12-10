@@ -7,7 +7,7 @@ using VMVault.Core.Model;
 
 namespace VMVault.Presentation.ViewModels;
 
-public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, HyperV, Wsl, Docker, Manual, Credentials, Favorites, Categories, Backups, Settings }
+public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, HyperV, Wsl, Docker, Manual, Servers, Credentials, Favorites, Categories, Backups, Settings }
 
 public sealed record NavItem(NavPage Page, string Glyph, string Title, bool SectionStart = false)
 {
@@ -48,6 +48,7 @@ public sealed partial class MainViewModel : ObservableObject
         new(NavPage.Wsl, "", "WSL"),
         new(NavPage.Docker, "", "Docker"),
         new(NavPage.Manual, "", "Máquinas manuales"),
+        new(NavPage.Servers, "", "Servidores"),
         new(NavPage.Credentials, "", "Credenciales", true),
         new(NavPage.Favorites, "", "Favoritos"),
         new(NavPage.Categories, "", "Categorías"),
@@ -138,13 +139,14 @@ public sealed partial class MainViewModel : ObservableObject
         CurrentPage = page switch
         {
             NavPage.Dashboard => new DashboardViewModel(this),
-            NavPage.AllMachines => new MachinesViewModel(this, "Todas las máquinas", m => m.Hypervisor == HypervisorKind.Manual || Inventory.IsEnabled(m.Hypervisor)),
+            NavPage.AllMachines => new MachinesViewModel(this, "Todas las máquinas", m => m.Hypervisor == HypervisorKind.Manual || (m.IsInventoried && Inventory.IsEnabled(m.Hypervisor))),
             NavPage.VMware => new MachinesViewModel(this, "VMware Workstation", m => m.Hypervisor == HypervisorKind.VMware),
             NavPage.VirtualBox => new MachinesViewModel(this, "Oracle VirtualBox", m => m.Hypervisor == HypervisorKind.VirtualBox),
             NavPage.HyperV => new MachinesViewModel(this, "Microsoft Hyper-V", m => m.Hypervisor == HypervisorKind.HyperV),
             NavPage.Wsl => new MachinesViewModel(this, "Distribuciones WSL", m => m.Hypervisor == HypervisorKind.Wsl),
             NavPage.Docker => new MachinesViewModel(this, "Contenedores Docker", m => m.Hypervisor == HypervisorKind.Docker),
             NavPage.Manual => new MachinesViewModel(this, "Máquinas manuales", m => m.Hypervisor == HypervisorKind.Manual, allowAdd: true),
+            NavPage.Servers => new MachinesViewModel(this, "Servidores", m => m.IsServer, serverList: true),
             NavPage.Favorites => new MachinesViewModel(this, "Favoritos", m => m.Favorite || Vault.Credentials.Any(c => c.MachineId == m.Id && c.Favorite)),
             NavPage.Credentials => new CredentialsViewModel(this),
             NavPage.Categories => new CategoriesViewModel(this),

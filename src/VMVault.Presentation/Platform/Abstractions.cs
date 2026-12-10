@@ -32,6 +32,8 @@ public interface IDialogService
     Task<string?> PickFolderAsync(string title);
     Task<bool> EditCredentialAsync(MainViewModel main, Credential credential, bool isNew);
     Task<LabChoice?> PickLabTemplateAsync();
+    /// <summary>"Añadir servidor": name, product and address, validated with <see cref="ServerEndpoints.BuildUrl"/>.</summary>
+    Task<VMVault.Presentation.Services.ServerChoice?> AddServerAsync();
     Task ShowPersonalizationAsync(MainViewModel main);
     void OpenQuickPalette(MainViewModel main);
 }

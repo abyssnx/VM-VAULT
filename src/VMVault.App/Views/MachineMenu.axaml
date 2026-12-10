@@ -2,12 +2,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="VMVault.App.Views.MachineMenu">
     <MenuItem Header="Abrir ficha" Command="{Binding OpenCommand}"/>
+    <MenuItem Header="Abrir interfaz web" Command="{Binding OpenWebCommand}" IsVisible="{Binding IsServer}"/>
     <MenuItem Header="Copiar IP" Command="{Binding CopyIpCommand}"/>
     <MenuItem Header="Favorita" Command="{Binding ToggleFavoriteCommand}" ToggleType="CheckBox" IsChecked="{Binding Favorite, Mode=OneWay}"/>
-    <Separator/>
-    <MenuItem Header="Iniciar" Command="{Binding StartCommand}" IsEnabled="{Binding CanControl}"/>
-    <MenuItem Header="Iniciar en segundo plano" Command="{Binding StartHeadlessCommand}" IsEnabled="{Binding CanControl}"/>
-    <MenuItem Header="Apagado ordenado" Command="{Binding ShutdownCommand}" IsEnabled="{Binding CanControl}"/>
-    <MenuItem Header="Suspender" Command="{Binding SuspendCommand}" IsEnabled="{Binding CanControl}"/>
-    <MenuItem Header="Abrir en el hipervisor" Command="{Binding ConsoleCommand}" IsEnabled="{Binding CanControl}"/>
+    <Separator IsVisible="{Binding !IsServer}"/>
+    <MenuItem Header="Iniciar" IsVisible="{Binding !IsServer}" Command="{Binding StartCommand}" IsEnabled="{Binding CanControl}"/>
+    <MenuItem Header="Iniciar en segundo plano" IsVisible="{Binding !IsServer}" Command="{Binding StartHeadlessCommand}" IsEnabled="{Binding CanControl}"/>
+    <MenuItem Header="Apagado ordenado" IsVisible="{Binding !IsServer}" Command="{Binding ShutdownCommand}" IsEnabled="{Binding CanControl}"/>
+    <MenuItem Header="Suspender" IsVisible="{Binding !IsServer}" Command="{Binding SuspendCommand}" IsEnabled="{Binding CanControl}"/>
+    <MenuItem Header="Abrir en el hipervisor" IsVisible="{Binding !IsServer}" Command="{Binding ConsoleCommand}" IsEnabled="{Binding CanControl}"/>
 </ContextMenu>

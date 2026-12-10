@@ -33,7 +33,18 @@ public static class Labels
 
     public static string Hypervisor(HypervisorKind k) => k switch
     {
-        HypervisorKind.VirtualBox => "VirtualBox", HypervisorKind.VMware => "VMware", HypervisorKind.HyperV => "Hyper-V", HypervisorKind.Wsl => "WSL", HypervisorKind.Docker => "Docker", _ => "Manual",
+        HypervisorKind.VirtualBox => "VirtualBox", HypervisorKind.VMware => "VMware", HypervisorKind.HyperV => "Hyper-V", HypervisorKind.Wsl => "WSL", HypervisorKind.Docker => "Docker", HypervisorKind.Server => "Servidor", _ => "Manual",
+    };
+
+    public static string Server(ServerType t) => ServerEndpoints.For(t).Title;
+
+    /// <summary>Label of the "type" chip in lists: the server product for remote servers, the hypervisor otherwise.</summary>
+    public static string Kind(Machine m) => m.IsServer && m.ServerType is { } t ? ShortServer(t) : Hypervisor(m.Hypervisor);
+
+    static string ShortServer(ServerType t) => t switch
+    {
+        ServerType.ProxmoxVe => "Proxmox VE", ServerType.ProxmoxBackup => "Proxmox BS", ServerType.Esxi => "ESXi", ServerType.VCenter => "vCenter",
+        ServerType.XcpNg => "XCP-ng", ServerType.Firewall => "Cortafuegos", ServerType.Nas => "NAS", _ => "Web",
     };
 
     public static string Account(AccountType t) => t switch
@@ -65,6 +76,7 @@ public static class LabelFormatter
     {
         MachineState s => Labels.State(s),
         HypervisorKind k => Labels.Hypervisor(k),
+        ServerType t => Labels.Server(t),
         AccountType a => Labels.Account(a),
         StrengthLevel l => Labels.Strength(l),
         DateTime d => Labels.Ago(d),

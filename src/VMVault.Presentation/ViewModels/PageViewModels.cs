@@ -15,6 +15,8 @@ public sealed partial class DashboardViewModel : ObservableObject, IRefreshable
     public DashboardViewModel(MainViewModel main) { _main = main; Refresh(); }
 
     public int Total { get; private set; }
+    /// <summary>Remote servers (Proxmox, ESXi…), counted apart from virtual machines.</summary>
+    public int Servers { get; private set; }
     public int Running { get; private set; }
     public int Stopped { get; private set; }
     public int Missing { get; private set; }
@@ -39,17 +41,18 @@ public sealed partial class DashboardViewModel : ObservableObject, IRefreshable
 
     public void Refresh()
     {
-        var ms = _main.Vault.Machines;
+        var ms = _main.Vault.Machines.Where(m => !m.IsServer).ToList();
+        Servers = _main.Vault.Machines.Count(m => m.IsServer);
         Total = ms.Count;
         Running = ms.Count(m => m.State is MachineState.Running or MachineState.Paused);
         Stopped = ms.Count(m => m.State is MachineState.Off or MachineState.Suspended);
         Missing = ms.Count(m => m.State == MachineState.Missing);
         CredentialCount = _main.Vault.Credentials.Count;
-        Favorites = ms.Count(m => m.Favorite);
+        Favorites = _main.Vault.Machines.Count(m => m.Favorite);
         Weak = _main.Vault.Credentials.Count(c => c.PasswordStrength is <= (int)StrengthLevel.Weak);
         Reused = _main.Vault.Credentials.Count(c => _main.Vault.ReuseCount(c) > 0);
         Recent.Clear();
-        foreach (var m in ms.OrderByDescending(m => m.LastUsedUtc ?? DateTime.MinValue).ThenByDescending(m => m.State == MachineState.Running).Take(6))
+        foreach (var m in _main.Vault.Machines.OrderByDescending(m => m.LastUsedUtc ?? DateTime.MinValue).ThenByDescending(m => m.State == MachineState.Running).Take(6))
             Recent.Add(new MachineRowViewModel(_main, m));
         Hypervisors.Clear();
         foreach (var p in _main.Inventory.Enabled)

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -7,6 +8,7 @@ using Avalonia.Platform.Storage;
 using VMVault.App.Views;
 using VMVault.Core.Model;
 using VMVault.Presentation.Platform;
+using VMVault.Presentation.Services;
 using VMVault.Presentation.ViewModels;
 
 namespace VMVault.App;
@@ -151,6 +153,61 @@ public sealed class DialogService : IDialogService
 
     public Task<bool> EditCredentialAsync(MainViewModel main, Credential credential, bool isNew) => CredentialDialog.EditAsync(main, credential, isNew);
     public Task<LabChoice?> PickLabTemplateAsync() => LabTemplateWindow.AskAsync();
+
+    public async Task<ServerChoice?> AddServerAsync()
+    {
+        var types = new ComboBox
+        {
+            ItemsSource = ServerEndpoints.All, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<ServerEndpoints.Info>((i, _) => new TextBlock { Text = i?.Title }),
+        };
+        AutomationProperties.SetName(types, "Tipo de servidor");
+        var name = new TextBox { PlaceholderText = "p. ej. pve01" };
+        AutomationProperties.SetName(name, "Nombre");
+        var address = new TextBox { PlaceholderText = "192.168.1.10, pve.lab.local o https://…" };
+        AutomationProperties.SetName(address, "Dirección");
+        address.Classes.Add("mono");
+        var hint = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+        hint.Classes.Add("muted"); hint.Classes.Add("small");
+        var preview = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
+        preview.Classes.Add("small");
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+        error.Classes.Add("danger");
+
+        ServerType SelectedType() => (types.SelectedItem as ServerEndpoints.Info)?.Type ?? ServerType.Other;
+        void Update()
+        {
+            hint.Text = ServerEndpoints.For(SelectedType()).Hint;
+            var url = string.IsNullOrWhiteSpace(address.Text) ? null : ServerEndpoints.BuildUrl(SelectedType(), address.Text, out _);
+            preview.Text = url is null ? "" : $"Se abrirá: {url}";
+            error.Text = "";
+        }
+        types.SelectionChanged += (_, _) => Update();
+        address.TextChanged += (_, _) => Update();
+        Update();
+
+        string? result = null;
+        var body = new StackPanel
+        {
+            Children =
+            {
+                Label("Tipo"), types, hint,
+                Label("Nombre"), name,
+                Label("IP, nombre del equipo o URL de la interfaz web"), address, preview, error,
+                new TextBlock { Text = "El usuario y la contraseña se guardan después como credencial cifrada; no los incluyas en la dirección.",
+                    TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), Classes = { "muted", "small" } },
+            }
+        };
+        var w = Create("Añadir servidor", body, "Añadir", () =>
+        {
+            result = ServerEndpoints.BuildUrl(SelectedType(), address.Text, out var msg);
+            if (result is null) { error.Text = msg; return false; }
+            if (string.IsNullOrWhiteSpace(name.Text)) name.Text = ServerEndpoints.HostOf(result);
+            return true;
+        }, out _, width: 480);
+        w.Opened += (_, _) => types.Focus();
+        return await ShowModal<bool>(w) && result is not null ? new ServerChoice(name.Text!.Trim(), SelectedType(), result) : null;
+    }
     public Task ShowPersonalizationAsync(MainViewModel main) => PersonalizeWindow.ShowForAsync(main);
     public void OpenQuickPalette(MainViewModel main) => QuickPalette.Open(main);
 }

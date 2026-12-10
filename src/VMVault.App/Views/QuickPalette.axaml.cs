@@ -62,7 +62,7 @@ public partial class QuickPalette : Window
         foreach (var m in vault.Machines.OrderByDescending(m => m.Favorite).ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             if (Has(m.Name) || Has(m.Hostname) || m.AllIps.Any(Has) || m.Tags.Any(Has) || Has(m.Detected.OsType))
-                yield return new(NavGlyph(NavPage.AllMachines), m.Name, $"{Labels.Hypervisor(m.Hypervisor)} · {m.PrimaryIp ?? "sin IP"}", "Máquina", m, null);
+                yield return new(NavGlyph(m.IsServer ? NavPage.Servers : NavPage.AllMachines), m.Name, $"{Labels.Kind(m)} · {m.PrimaryIp ?? m.Hostname ?? "sin IP"}", m.IsServer ? "Servidor" : "Máquina", m, null);
         }
     }
 

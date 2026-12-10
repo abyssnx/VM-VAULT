@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [Sin publicar]
+
+### Añadido
+- **Apartado «Servidores»** en la barra lateral para hosts remotos que se administran por navegador: Proxmox VE, Proxmox Backup Server, VMware ESXi, VMware vCenter, XCP-ng / Xen Orchestra, cortafuegos (pfSense, OPNsense…), NAS y cualquier otra consola web.
+  - «Añadir servidor…»: tipo, nombre e IP, hostname o URL. Con solo la IP se construye la dirección habitual del producto (Proxmox VE `https://IP:8006`, Backup Server `:8007`, ESXi y vCenter `https://IP/ui/`) y se muestra antes de guardar.
+  - Botón «Abrir interfaz web» en la ficha, en el listado (icono de globo) y en el menú contextual; el uso queda en «Últimas máquinas utilizadas».
+  - La ficha muestra tipo, dirección que se abre (copiable), credenciales, notas y categorías; oculta Red, Hardware, Snapshots y los controles de encendido, que no aplican.
+  - Las credenciales nuevas de un servidor se rellenan como acceso web (URL, puerto y usuario habitual: `root` en Proxmox y ESXi, `administrator@vsphere.local` en vCenter). La contraseña siempre la introduce el usuario.
+  - Los servidores se cuentan aparte en Inicio (no suman en «Total de máquinas») y no aparecen en «Todas las máquinas»; sí en Favoritos, búsqueda y Ctrl+K.
+
+### Cambiado
+- **Esquema de la bóveda v2**: los registros pueden usar `Hypervisor = Server` y `ServerType`. Al desbloquear una bóveda v1 se marca como v2 sin tocar los registros; las versiones anteriores la rechazan con un mensaje claro en lugar de fallar al leer un servidor. Verificar una copia de seguridad no la modifica.
+
+### Seguridad
+- Las direcciones de servidor solo admiten `http`/`https` y rechazan usuario o contraseña dentro de la URL, espacios y hosts que empiezan por `-`.
+
 ## [0.7.0] - 2026-12-09
 
 Fase 1 del soporte multiplataforma: la interfaz pasa de WPF a Avalonia UI. Windows conserva las mismas funciones; el formato de la bóveda no cambia (esquema y cabecera iguales, las bóvedas existentes se abren sin migración).
