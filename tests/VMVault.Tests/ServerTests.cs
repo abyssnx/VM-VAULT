@@ -93,12 +93,15 @@ public class ServerTests
         var pw = Encoding.UTF8.GetBytes("test-password-123");
         var m = ServerWeb.Create(new ServerChoice("pve01", ServerType.ProxmoxVe, "https://192.168.1.10:8006/"), null);
         using (var s = VaultStore.Create(path, pw, TestKdf.Fast())) s.Save(VaultStore.KindMachine, m.Id, m);
-        using var s2 = VaultStore.Open(path, pw);
-        Assert.Equal(VaultStore.SchemaVersion, s2.StoredSchema);
-        var back = Assert.Single(s2.Load<Machine>(VaultStore.KindMachine));
-        Assert.Equal(HypervisorKind.Server, back.Hypervisor);
-        Assert.Equal(ServerType.ProxmoxVe, back.ServerType);
-        Assert.Equal("https://192.168.1.10:8006/", back.WebUrl);
+        using (var s2 = VaultStore.Open(path, pw))
+        {
+            Assert.Equal(VaultStore.SchemaVersion, s2.StoredSchema);
+            var back = Assert.Single(s2.Load<Machine>(VaultStore.KindMachine));
+            Assert.Equal(HypervisorKind.Server, back.Hypervisor);
+            Assert.Equal(ServerType.ProxmoxVe, back.ServerType);
+            Assert.Equal("https://192.168.1.10:8006/", back.WebUrl);
+        }
+        // read the file only once it is closed (Windows keeps it locked while open)
         Assert.DoesNotContain("192.168.1.10", Encoding.Latin1.GetString(File.ReadAllBytes(path))); // records stay encrypted
     }
 
