@@ -4,7 +4,7 @@
 |---|---|---|
 | Windows 10/11 (x64) | `VMVault-Setup-*.exe` (instalador) o `VMVault-*-portable-win-x64.zip` | Estable, probado |
 | Linux (x86_64) | `VMVault-*-x86_64.AppImage` o `VMVault-*-linux-x64.tar.gz` | En desarrollo |
-| macOS 12+ (Apple Silicon / Intel) | `VMVault-*-macos-arm64.zip` / `VMVault-*-macos-x64.zip` | Experimental, sin probar en un Mac real |
+| macOS 12+ (Apple Silicon / Intel) | `VMVault-*-macos-arm64.zip` / `VMVault-*-macos-x64.zip` | Experimental, sin probar en un Mac real. Se adjuntan cuando el CI de macOS termina |
 
 Instrucciones paso a paso: [README](https://github.com/abyssnx/VM-VAULT#descargas) · [English](https://github.com/abyssnx/VM-VAULT/blob/main/README.en.md#downloads).
 

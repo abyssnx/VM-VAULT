@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-10
+
+Fase 1 del soporte multiplataforma (la interfaz pasa de WPF a Avalonia UI y Windows conserva las mismas funciones), apartado «Servidores» con inventario de Proxmox VE y preparación para publicar el repositorio. La bóveda pasa al esquema v2 al desbloquearla con esta versión; las versiones anteriores ya no podrán abrirla (ver «Cambiado»).
+
 ### Añadido
 - **Preparación para repositorio público**: licencia MIT, README en español e inglés con sección de descargas e instrucciones para Windows, Linux y macOS, `CONTRIBUTING.md`, plantillas de issues y de PR, y canal privado para informar de vulnerabilidades en `SECURITY.md`.
 - **Workflow de release**: al subir una etiqueta `vX.Y.Z`, el CI compila el instalador y la portable de Windows, AppImage y tar.gz de Linux y `VM Vault.app` para macOS (Apple Silicon e Intel), calcula `SHA256SUMS.txt` y crea un **borrador** de release. El paquete de macOS es experimental (sin probar en un Mac real, solo firma ad hoc).
@@ -20,22 +24,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
   - Las fichas leídas aparecen en la pestaña del servidor y en «Todas las máquinas», con credenciales y notas propias. Si una máquina desaparece de Proxmox se marca «No encontrada»; nunca se borra.
   - Botón «Consola» (ficha, listado y menú contextual): abre la consola noVNC de la máquina en la interfaz web de Proxmox.
   - Certificado autofirmado: VM Vault muestra la huella SHA-256 y, si la confirmas, confía solo en ese certificado y solo para ese servidor («Olvidar» lo retira).
+- La aplicación arranca en **Linux** (verificado en X11/Xvfb): bóveda, inventario manual, credenciales, portapapeles con borrado automático, búsqueda rápida, bloqueo, copias y configuración. Hyper-V y WSL solo se registran en Windows; VirtualBox, VMware y Docker se registran, pero la localización de sus herramientas en Linux (`VBoxManage`, `vmrun`, `docker`) llega en la fase 2, así que de momento aparecen como no detectados.
+- Carpeta de datos con permisos `0700` en Linux y macOS.
+- CI: trabajo de Linux (pruebas y publicación `linux-x64`) y telemetría de Avalonia y de la CLI de .NET desactivadas.
+- `tools/ui-run.sh` para probar la interfaz en modo portable en Linux.
+- 20 pruebas nuevas: portapapeles (borrado, respeto de una copia posterior, limpieza al bloquear), validación de destinos SSH/web y rutas con espacios, permisos de la carpeta de datos.
 
 ### Cambiado
 - **Esquema de la bóveda v2**: los registros pueden usar `Hypervisor = Server`/`Proxmox`, `ServerType`, `ParentServerId`, `Node`, `PinnedCertificate` y el tipo de cuenta `ApiToken`. Al desbloquear una bóveda v1 se marca como v2 sin tocar los registros; las versiones anteriores la rechazan con un mensaje claro en lugar de fallar al leer un servidor. Verificar una copia de seguridad no la modifica.
-
-### Seguridad
-- **Conexión SSH con Windows Terminal**: el nombre de usuario solo admite caracteres de cuentas reales (letras, dígitos y `. _ - \ $ @`). Antes, un `;` en el usuario se interpretaba en `wt.exe` como separador de comandos y podía abrir otro programa (revisión previa a la publicación, [docs/revision-seguridad-2026-12.md](docs/revision-seguridad-2026-12.md)).
-- La búsqueda de `ssh.exe`, `wt.exe` y `xdg-open` ignora las entradas relativas del `PATH`; `mstsc.exe` se abre siempre desde `System32`.
-- `.gitignore` excluye bóvedas (`*.vmvault`), copias (`*.vmvbak`) y la carpeta `Data/` del modo portable.
-- Cliente de Proxmox de solo lectura: solo peticiones GET, sin redirecciones, TLS siempre verificado (o certificado fijado por el usuario) y mensajes de error sin el token.
-- Las direcciones de servidor solo admiten `http`/`https` y rechazan usuario o contraseña dentro de la URL, espacios y hosts que empiezan por `-`.
-
-## [0.7.0] - 2026-12-09
-
-Fase 1 del soporte multiplataforma: la interfaz pasa de WPF a Avalonia UI. Windows conserva las mismas funciones; el formato de la bóveda no cambia (esquema y cabecera iguales, las bóvedas existentes se abren sin migración).
-
-### Cambiado
 - **Interfaz en Avalonia UI 12** (MIT) en lugar de WPF. Mismas páginas, diálogos, atajos, temas, colores de acento, densidad y tamaño. Iconos Fluent (FluentIcons.Avalonia) en lugar de Segoe MDL2.
 - **Nuevo proyecto `VMVault.Presentation`** (net10.0, sin dependencias de interfaz): servicios y view models separados de las vistas. Las funciones propias de cada sistema (portapapeles, inactividad, bloqueo de sesión, arranque automático, conexiones, diálogos) van detrás de interfaces con una implementación para Windows y otra genérica.
 - Todos los proyectos salvo la aplicación pasan de `net10.0-windows` a `net10.0`; las pruebas se ejecutan también en Linux.
@@ -43,15 +39,15 @@ Fase 1 del soporte multiplataforma: la interfaz pasa de WPF a Avalonia UI. Windo
 - `tools/IconGen` renderiza el logotipo de `Themes/Brand.axaml` con Avalonia sin ventana (funciona en Windows, Linux y macOS).
 - Mensajes al copiar: «Contraseña en el portapapeles. Se borrará en N s.».
 
-### Añadido
-- La aplicación arranca en **Linux** (verificado en X11/Xvfb): bóveda, inventario manual, credenciales, portapapeles con borrado automático, búsqueda rápida, bloqueo, copias y configuración. Hyper-V y WSL solo se registran en Windows; VirtualBox, VMware y Docker se registran, pero la localización de sus herramientas en Linux (`VBoxManage`, `vmrun`, `docker`) llega en la fase 2, así que de momento aparecen como no detectados.
-- Carpeta de datos con permisos `0700` en Linux y macOS.
-- CI: trabajo de Linux (pruebas y publicación `linux-x64`) y telemetría de Avalonia y de la CLI de .NET desactivadas.
-- `tools/ui-run.sh` para probar la interfaz en modo portable en Linux.
-- 20 pruebas nuevas: portapapeles (borrado, respeto de una copia posterior, limpieza al bloquear), validación de destinos SSH/web y rutas con espacios, permisos de la carpeta de datos.
-
 ### Corregido
 - La instancia única no funcionaba fuera de Windows (los mutex con nombre de .NET no se comparten entre procesos allí): ahora usa un archivo de bloqueo por usuario.
+
+### Seguridad
+- **Conexión SSH con Windows Terminal**: el nombre de usuario solo admite caracteres de cuentas reales (letras, dígitos y `. _ - \ $ @`). Antes, un `;` en el usuario se interpretaba en `wt.exe` como separador de comandos y podía abrir otro programa (revisión previa a la publicación, [docs/revision-seguridad-2026-12.md](docs/revision-seguridad-2026-12.md)).
+- La búsqueda de `ssh.exe`, `wt.exe` y `xdg-open` ignora las entradas relativas del `PATH`; `mstsc.exe` se abre siempre desde `System32`.
+- `.gitignore` excluye bóvedas (`*.vmvault`), copias (`*.vmvbak`) y la carpeta `Data/` del modo portable.
+- Cliente de Proxmox de solo lectura: solo peticiones GET, sin redirecciones, TLS siempre verificado (o certificado fijado por el usuario) y mensajes de error sin el token.
+- Las direcciones de servidor solo admiten `http`/`https` y rechazan usuario o contraseña dentro de la URL, espacios y hosts que empiezan por `-`.
 
 ## [0.6.0] - 2026-12-09
 
