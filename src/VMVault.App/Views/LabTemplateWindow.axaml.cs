@@ -10,6 +10,7 @@ public partial class LabTemplateWindow : Window
     public LabTemplateWindow()
     {
         InitializeComponent();
+        WindowFit.Attach(this);
         List.ItemsSource = LabTemplates.All;
         List.SelectionChanged += (_, _) =>
         {

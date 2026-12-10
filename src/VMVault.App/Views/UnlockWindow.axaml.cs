@@ -22,6 +22,7 @@ public partial class UnlockWindow : Window
     {
         InitializeComponent();
         _vault = vault;
+        WindowFit.Attach(this);
         _create = !vault.Exists;
         Subtitle.Text = _create ? "Crea la contraseña maestra de tu bóveda" : "Bóveda bloqueada";
         Go.Content = _create ? "Crear bóveda" : "Desbloquear";

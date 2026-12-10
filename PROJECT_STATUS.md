@@ -27,6 +27,7 @@ Actualizado: 2026-12-10 · versión 0.7.0
 - Acciones iniciar/apagar/suspender contra máquinas reales (no se han ejecutado para no alterar las VMs del usuario).
 - VMware con máquinas reales (IP vía VMware Tools, snapshots).
 - Escalado DPI en monitores mixtos.
+- Ajuste de ventanas a la pantalla (sin publicar): pendiente de probar en un portátil con escalado 125–150 %; escrito sin SDK de .NET, la compilación se verifica en el CI del PR.
 
 ## Limitaciones conocidas
 - Linux (fase 1): sin bloqueo al bloquear la sesión, la inactividad solo cuenta la actividad en las ventanas de VM Vault, el portapapeles no se excluye de los gestores de historial y SSH/RDP no se abren desde la aplicación (los botones se ocultan). Sin paquetes de instalación todavía. Son la fase 2.

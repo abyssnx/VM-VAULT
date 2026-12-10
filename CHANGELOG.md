@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Corregido
+- **Ventana más grande que la pantalla en portátiles**: con escalado de Windows del 125–150 % la ventana principal (1280×800) no cabía, la barra de título quedaba fuera y no se podía minimizar, maximizar ni cerrar. Ahora cada ventana se ajusta al área de trabajo de la pantalla donde se abre: la principal se abre maximizada si su tamaño por defecto no cabe, el tamaño mínimo se reduce si hace falta, la barra de título siempre queda visible, y el asistente de personalización y la creación de laboratorio muestran una barra de desplazamiento en vez de salirse por abajo.
+
 ## [0.7.0] - 2026-12-10
 
 Fase 1 del soporte multiplataforma (la interfaz pasa de WPF a Avalonia UI y Windows conserva las mismas funciones), apartado «Servidores» con inventario de Proxmox VE y preparación para publicar el repositorio. La bóveda pasa al esquema v2 al desbloquearla con esta versión; las versiones anteriores ya no podrán abrirla (ver «Cambiado»).

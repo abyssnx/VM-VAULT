@@ -12,6 +12,7 @@ public partial class PersonalizeWindow : Window
     {
         InitializeComponent();
         DataContext = new PersonalizationViewModel(main);
+        WindowFit.Attach(this);
         KeepButton.Click += (_, _) => Close();
         StartButton.Click += (_, _) => Close();
         Closed += (_, _) =>

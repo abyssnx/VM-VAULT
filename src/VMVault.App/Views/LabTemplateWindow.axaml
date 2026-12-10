@@ -4,6 +4,7 @@
         x:Class="VMVault.App.Views.LabTemplateWindow"
         Title="Crear laboratorio desde plantilla" Width="720" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="28,22">
         <TextBlock Text="Crear laboratorio" Classes="h1"/>
         <TextBlock Classes="muted" Margin="0,2,0,14"
@@ -41,4 +42,5 @@
             <Button x:Name="CreateButton" Content="Crear fichas" Classes="accent" IsDefault="True" IsEnabled="False" MinWidth="120"/>
         </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 </Window>

@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _vm = vm;
+        WindowFit.Attach(this, maximizeIfTooBig: true);
         _settings = settings;
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F, KeyModifiers.Control), Command = new Shim(() => { SearchBox.Focus(); SearchBox.SelectAll(); }) });
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.K, KeyModifiers.Control), Command = new Shim(() => vm.Dialogs.OpenQuickPalette(vm)) });

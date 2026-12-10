@@ -4,6 +4,7 @@
         x:Class="VMVault.App.Views.PersonalizeWindow"
         Title="Personaliza VM Vault" Width="860" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="28,22,28,22">
         <TextBlock Text="Organiza VM Vault a tu manera" Classes="h1"/>
         <TextBlock Classes="muted" Margin="0,2,0,16"
@@ -37,4 +38,5 @@
             <Button x:Name="StartButton" Content="Empezar" Classes="accent" IsDefault="True" MinWidth="120"/>
         </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 </Window>

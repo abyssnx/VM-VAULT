@@ -19,6 +19,7 @@ public partial class CredentialDialog : Window
     {
         InitializeComponent();
         _main = main; _c = c; _isNew = isNew;
+        WindowFit.Attach(this);
         Header.Text = isNew ? "Nueva credencial" : "Editar credencial";
 
         var types = Enum.GetValues<AccountType>().Select(t => new KeyValuePair<AccountType, string>(t, Labels.Account(t))).ToList();
