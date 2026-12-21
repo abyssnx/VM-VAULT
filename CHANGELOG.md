@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+## [0.8.0] - 2026-12-22
+
+Barra lateral a medida y ventanas que siempre caben en la pantalla. El formato de la bóveda no cambia respecto a 0.7.0 (esquema v2).
+
 ### Añadido
 - **Barra lateral a medida** (Configuración → Personalización y asistente de primer inicio): todos los apartados se pueden mostrar u ocultar, incluidos Inicio, Todas las máquinas y los de cada hipervisor (VMware, VirtualBox, Hyper-V, WSL, Docker, Servidores/Proxmox). Configuración siempre queda visible. Cada apartado se sube o baja con flechas y el orden se guarda; «Restablecer» vuelve al orden original con todo visible. Ocultar un apartado no borra datos ni desactiva el módulo del hipervisor (sus máquinas siguen en «Todas las máquinas»).
 - Los separadores de la barra lateral se colocan solos entre grupos al reordenar, y los apartados que añadan versiones futuras aparecen junto a su vecino original sin deshacer el orden del usuario.
@@ -11,6 +15,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ### Corregido
 - **Ventana más grande que la pantalla en portátiles**: con escalado de Windows del 125–150 % la ventana principal (1280×800) no cabía, la barra de título quedaba fuera y no se podía minimizar, maximizar ni cerrar. Ahora cada ventana se ajusta al área de trabajo de la pantalla donde se abre: la principal se abre maximizada si su tamaño por defecto no cabe, el tamaño mínimo se reduce si hace falta, la barra de título siempre queda visible, y el asistente de personalización y la creación de laboratorio muestran una barra de desplazamiento en vez de salirse por abajo.
+
+### Cambiado
+- **CI**: los paquetes de la release se suben directamente a ella, sin depender de la cuota de almacenamiento de artefactos de GitHub Actions. Las compilaciones de prueba de los PR se conservan 3 días (antes 14) y en `main` ya no se guardan.
 
 ## [0.7.0] - 2026-12-10
 

@@ -42,14 +42,18 @@ jobs:
         shell: pwsh
         run: .\build.ps1 -SkipTests
 
+      # Paquete de prueba del PR. Es una comodidad: si la cuota de almacenamiento de Actions está llena,
+      # queda un aviso, pero no invalida las pruebas ni la compilación. En main no se sube (están las releases).
       - uses: actions/upload-artifact@v5
+        if: github.event_name != 'push'
+        continue-on-error: true
         with:
           name: vmvault-build
           path: |
             artifacts/*.exe
             artifacts/*.zip
             artifacts/SHA256SUMS.txt
-          retention-days: 14
+          retention-days: 3
 
   linux:
     runs-on: ubuntu-latest

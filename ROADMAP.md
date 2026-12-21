@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Hecho
+- **0.8.0**: barra lateral personalizable (mostrar, ocultar y reordenar apartados) y ventanas ajustadas al área de trabajo de la pantalla.
 - **0.7.0**: fase 1 multiplataforma: interfaz en Avalonia, lógica separada en `VMVault.Presentation`, arranque en Linux.
 
 ## Multiplataforma

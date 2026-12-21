@@ -4,6 +4,8 @@ name: Release
 # release con ellos y SHA256SUMS.txt (publicarlo es un paso manual). macOS no bloquea la release: los
 # runners de macOS pueden no estar disponibles en repos privados; cuando termina, añade sus zips y
 # actualiza SHA256SUMS.txt.
+# Los paquetes se suben directamente a la release, sin pasar por los artefactos de Actions, cuya cuota de
+# almacenamiento puede estar llena en un repositorio privado.
 # En los PR que tocan el empaquetado solo se compila (sin release) para comprobar que funciona.
 on:
   push:
@@ -31,7 +33,29 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
+  prepare:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Comprobar versión y crear el borrador si no existe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "La etiqueta $GITHUB_REF_NAME no coincide con la versión $version"; exit 1; }
+          # Si la release ya existe (creada desde la web de GitHub junto con la etiqueta), se usa esa.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+              --title "VM Vault $version" --notes-file .github/release-notes.md
+
   windows:
+    needs: [prepare]
+    if: ${{ !cancelled() && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped') }}
+    permissions:
+      contents: write
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -45,7 +69,15 @@ jobs:
       - name: Pruebas, instalador y portable
         shell: pwsh
         run: .\build.ps1
+      - name: Subir a la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload $env:GITHUB_REF_NAME (Get-ChildItem artifacts/*.exe, artifacts/*.zip).FullName --clobber
       - uses: actions/upload-artifact@v5
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        continue-on-error: true
         with:
           name: pkg-windows
           path: |
@@ -54,6 +86,10 @@ jobs:
           retention-days: 7
 
   linux:
+    needs: [prepare]
+    if: ${{ !cancelled() && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped') }}
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -66,7 +102,14 @@ jobs:
         run: |
           version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
           packaging/linux/package.sh "$version" out
+      - name: Subir a la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" out/* --clobber
       - uses: actions/upload-artifact@v5
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        continue-on-error: true
         with:
           name: pkg-linux
           path: out/*
@@ -89,6 +132,8 @@ jobs:
           version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
           packaging/macos/package.sh "$version" out
       - uses: actions/upload-artifact@v5
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        continue-on-error: true
         with:
           name: pkg-macos
           path: out/*
@@ -110,25 +155,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: pkg-*
-          merge-multiple: true
-          path: dist
-      - name: Comprobar versión y calcular SHA-256
-        run: |
-          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
-          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "La etiqueta $GITHUB_REF_NAME no coincide con la versión $version"; exit 1; }
-          cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - name: Crear borrador de release
+      - name: Calcular SHA-256 y completar la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Si la release ya existe (creada desde la web de GitHub junto con la etiqueta), se le añaden los archivos.
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "VM Vault ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
-          else
-            gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
-              --title "VM Vault ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
-          fi
+          gh release download "$GITHUB_REF_NAME" --dir dist \
+            --pattern '*.exe' --pattern '*win-x64.zip' --pattern '*.AppImage' --pattern '*.tar.gz'
+          [ "$(ls dist | wc -l)" -eq 4 ] || { echo "Se esperaban 4 paquetes:"; ls dist; exit 1; }
+          (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release upload "$GITHUB_REF_NAME" dist/SHA256SUMS.txt --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "VM Vault ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
