@@ -4,6 +4,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido
+- **Barra lateral a medida** (Configuración → Personalización y asistente de primer inicio): todos los apartados se pueden mostrar u ocultar, incluidos Inicio, Todas las máquinas y los de cada hipervisor (VMware, VirtualBox, Hyper-V, WSL, Docker, Servidores/Proxmox). Configuración siempre queda visible. Cada apartado se sube o baja con flechas y el orden se guarda; «Restablecer» vuelve al orden original con todo visible. Ocultar un apartado no borra datos ni desactiva el módulo del hipervisor (sus máquinas siguen en «Todas las máquinas»).
+- Los separadores de la barra lateral se colocan solos entre grupos al reordenar, y los apartados que añadan versiones futuras aparecen junto a su vecino original sin deshacer el orden del usuario.
+- Si la página inicial queda oculta, se abre Inicio o, si también está oculta, el primer apartado visible.
+
 ### Corregido
 - **Ventana más grande que la pantalla en portátiles**: con escalado de Windows del 125–150 % la ventana principal (1280×800) no cabía, la barra de título quedaba fuera y no se podía minimizar, maximizar ni cerrar. Ahora cada ventana se ajusta al área de trabajo de la pantalla donde se abre: la principal se abre maximizada si su tamaño por defecto no cabe, el tamaño mínimo se reduce si hace falta, la barra de título siempre queda visible, y el asistente de personalización y la creación de laboratorio muestran una barra de desplazamiento en vez de salirse por abajo.
 

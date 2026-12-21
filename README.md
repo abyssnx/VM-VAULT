@@ -24,7 +24,7 @@ Aplicación de escritorio para Windows 10/11 (y, en desarrollo, Linux) que centr
 - **Conexiones rápidas** SSH (OpenSSH / Windows Terminal), RDP (mstsc) y web. Las contraseñas nunca se pasan por línea de comandos.
 - **Copias de seguridad cifradas** manuales y automáticas con rotación, verificación de integridad y restauración segura (siempre guarda antes la bóveda actual). Importación CSV con advertencias.
 - Bloqueo manual (Ctrl+L), por inactividad, al bloquear Windows y opcionalmente al minimizar.
-- **Interfaz personalizable**: asistente en el primer inicio con estilos de partida; tema, color de acento, densidad, tamaño, página inicial, vista de máquinas y secciones de la barra lateral.
+- **Interfaz personalizable**: asistente en el primer inicio con estilos de partida; tema, color de acento, densidad, tamaño, página inicial, vista de máquinas y barra lateral (mostrar, ocultar y reordenar cada apartado).
 - Tema oscuro y claro, icono en el área de notificación, arranque con Windows opcional, instancia única.
 - Instalador por usuario (sin administrador) y versión portable.
 

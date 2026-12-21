@@ -281,11 +281,40 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="Secciones de la barra lateral" Classes="label" Margin="0,12,0,2"/>
-                <ItemsControl ItemsSource="{Binding NavToggles}">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Title}" IsChecked="{Binding Visible}"/></DataTemplate></ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <DockPanel Margin="0,12,0,2">
+                    <Button DockPanel.Dock="Right" Content="Restablecer" Command="{Binding ResetSidebarCommand}" Padding="8,2" FontSize="12"
+                            ToolTip.Tip="Vuelve al orden original y muestra todos los apartados" AutomationProperties.Name="Restablecer barra lateral"/>
+                    <TextBlock Text="Barra lateral" Classes="label" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock Classes="muted small" TextWrapping="Wrap" Margin="0,0,0,4"
+                           Text="Marca los apartados que usas y ordénalos con las flechas. Ocultar un apartado no borra nada."/>
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6">
+                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding NavToggles}" AutomationProperties.Name="Apartados de la barra lateral">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="8,1,4,1">
+                                        <CheckBox IsChecked="{Binding Visible}" IsEnabled="{Binding CanHide}" AutomationProperties.Name="{Binding Title}"
+                                                  ToolTip.Tip="Mostrar u ocultar en la barra lateral">
+                                            <StackPanel Orientation="Horizontal">
+                                                <ic:SymbolIcon Symbol="{Binding Glyph, Converter={StaticResource Glyph}}" FontSize="15" Width="22" HorizontalAlignment="Left"/>
+                                                <TextBlock VerticalAlignment="Center"><Run Text="{Binding Title, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}" FontSize="11"/></TextBlock>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Button Grid.Column="1" Classes="icon" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}"
+                                                ToolTip.Tip="Subir" AutomationProperties.Name="{Binding MoveUpName}">
+                                            <ic:SymbolIcon Symbol="ArrowUp" FontSize="14"/>
+                                        </Button>
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}"
+                                                ToolTip.Tip="Bajar" AutomationProperties.Name="{Binding MoveDownName}">
+                                            <ic:SymbolIcon Symbol="ArrowDown" FontSize="14"/>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
             </StackPanel>
         </Grid>
     </DataTemplate>

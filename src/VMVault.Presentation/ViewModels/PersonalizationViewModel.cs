@@ -12,14 +12,37 @@ public sealed partial class PersonalizationViewModel : ObservableObject
 {
     public sealed record Preset(string Key, string Glyph, string Title, string Description);
 
+    /// <summary>One row of the sidebar editor: show or hide the page and move it up or down.</summary>
     public sealed partial class NavToggle(PersonalizationViewModel owner, NavItem item) : ObservableObject
     {
         public NavItem Item => item;
         public string Title => item.Title;
+        public string Glyph => item.Glyph;
+        public bool CanHide => item.CanHide;
+        public string MoveUpName => $"Subir {item.Title}";
+        public string MoveDownName => $"Bajar {item.Title}";
+        /// <summary>Why a ticked hypervisor page may still not appear in the sidebar.</summary>
+        public string Detail => item.Hypervisor is { } k && !owner._main.Inventory.IsEnabled(k) ? "módulo desactivado" : "";
         public bool Visible
         {
-            get => !owner.S.HiddenNav.Contains(item.Page.ToString());
-            set { owner.S.HiddenNav.Remove(item.Page.ToString()); if (!value) owner.S.HiddenNav.Add(item.Page.ToString()); owner.Save(); OnPropertyChanged(); }
+            get => !item.CanHide || !owner.S.HiddenNav.Contains(item.Page.ToString());
+            set
+            {
+                if (!item.CanHide) return;
+                owner.S.HiddenNav.Remove(item.Page.ToString());
+                if (!value) owner.S.HiddenNav.Add(item.Page.ToString());
+                owner.Save();
+                OnPropertyChanged();
+            }
+        }
+        public bool CanMoveUp => owner.NavToggles.IndexOf(this) > 0;
+        public bool CanMoveDown => owner.NavToggles.IndexOf(this) < owner.NavToggles.Count - 1;
+        [RelayCommand] void MoveUp() => owner.Move(this, -1);
+        [RelayCommand] void MoveDown() => owner.Move(this, +1);
+        internal void RefreshState()
+        {
+            OnPropertyChanged(nameof(CanMoveUp)); OnPropertyChanged(nameof(CanMoveDown));
+            OnPropertyChanged(nameof(Visible)); OnPropertyChanged(nameof(Detail));
         }
     }
 
@@ -38,6 +61,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
                 if (!value) owner.S.DisabledHypervisors.Add(p.Kind.ToString());
                 owner.Save();
                 OnPropertyChanged();
+                foreach (var t in owner.NavToggles) t.RefreshState(); // "módulo desactivado" notes
                 if (value) _ = owner._main.RefreshInventory();
             }
         }
@@ -49,7 +73,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     public PersonalizationViewModel(MainViewModel main)
     {
         _main = main;
-        NavToggles = main.Nav.Where(n => n.CanHide).Select(n => new NavToggle(this, n)).ToList();
+        NavToggles = new(main.OrderedNav.Select(n => new NavToggle(this, n)));
         Modules = main.Inventory.Providers.Select(p => new ModuleToggle(this, p)).ToList();
     }
 
@@ -66,7 +90,8 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     public IReadOnlyList<KeyValuePair<double, string>> Scales { get; } = [new(0.9, "90 %"), new(1.0, "100 %"), new(1.1, "110 %"), new(1.25, "125 %")];
     public IReadOnlyList<KeyValuePair<string, string>> Views { get; } = [new("Table", "Tabla"), new("Cards", "Tarjetas")];
     public IReadOnlyList<NavItem> StartPages => _main.Nav;
-    public IReadOnlyList<NavToggle> NavToggles { get; }
+    /// <summary>Every sidebar page in the user's order (Configuración can be moved but not hidden).</summary>
+    public System.Collections.ObjectModel.ObservableCollection<NavToggle> NavToggles { get; }
     public IReadOnlyList<ModuleToggle> Modules { get; }
 
     public string Theme { get => S.Theme; set { S.Theme = value; Save(); _main.Appearance.ApplyTheme(value); OnPropertyChanged(); } }
@@ -81,6 +106,28 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     }
 
     internal void Save() => _main.Settings.Save();
+
+    internal void Move(NavToggle t, int delta)
+    {
+        int from = NavToggles.IndexOf(t), to = from + delta;
+        if (from < 0 || to < 0 || to >= NavToggles.Count) return;
+        NavToggles.Move(from, to);
+        S.NavOrder = NavToggles.Select(x => x.Item.Page.ToString()).ToList();
+        Save();
+        foreach (var x in NavToggles) x.RefreshState();
+    }
+
+    /// <summary>Default order and every page shown again (hypervisor modules are not touched).</summary>
+    [RelayCommand]
+    void ResetSidebar()
+    {
+        S.NavOrder.Clear();
+        S.HiddenNav.Clear();
+        Save();
+        NavToggles.Clear();
+        foreach (var n in _main.OrderedNav) NavToggles.Add(new NavToggle(this, n));
+        _main.Notify("Barra lateral restablecida: orden original y todos los apartados visibles.");
+    }
 
     [RelayCommand]
     void ApplyPreset(string key)

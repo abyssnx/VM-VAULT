@@ -9,11 +9,11 @@ namespace VMVault.Presentation.ViewModels;
 
 public enum NavPage { Dashboard, AllMachines, VMware, VirtualBox, HyperV, Wsl, Docker, Manual, Servers, Credentials, Favorites, Categories, Backups, Settings }
 
-public sealed record NavItem(NavPage Page, string Glyph, string Title, bool SectionStart = false)
+public sealed record NavItem(NavPage Page, string Glyph, string Title, int Group, bool SectionStart = false)
 {
-    /// <summary>Pages the user may hide from the sidebar (Inicio, Todas las máquinas and Configuración always stay).</summary>
-    public bool CanHide => Page is not (NavPage.Dashboard or NavPage.AllMachines or NavPage.Settings) && Hypervisor is null;
-    /// <summary>Set for the per-hypervisor pages, which follow the module switch instead of the sidebar toggle.</summary>
+    /// <summary>Every page can be hidden from the sidebar except Configuración, which is the way back to Personalización.</summary>
+    public bool CanHide => Page != NavPage.Settings;
+    /// <summary>Set for the per-hypervisor pages, which also follow the module switch (a switched-off module hides its page).</summary>
     public HypervisorKind? Hypervisor => Page switch
     {
         NavPage.VMware => HypervisorKind.VMware, NavPage.VirtualBox => HypervisorKind.VirtualBox, NavPage.HyperV => HypervisorKind.HyperV,
@@ -41,22 +41,23 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Read-only Proxmox VE inventory (created on first use; no extra registration needed).</summary>
     public ProxmoxService Proxmox => _proxmox ??= new ProxmoxService(Vault);
 
+    /// <summary>Default order; Group draws the separators (one between consecutive visible items of different groups).</summary>
     public IReadOnlyList<NavItem> Nav { get; } =
     [
-        new(NavPage.Dashboard, "", "Inicio"),
-        new(NavPage.AllMachines, "", "Todas las máquinas", true),
-        new(NavPage.VMware, "", "VMware"),
-        new(NavPage.VirtualBox, "", "VirtualBox"),
-        new(NavPage.HyperV, "", "Hyper-V"),
-        new(NavPage.Wsl, "", "WSL"),
-        new(NavPage.Docker, "", "Docker"),
-        new(NavPage.Manual, "", "Máquinas manuales"),
-        new(NavPage.Servers, "", "Servidores"),
-        new(NavPage.Credentials, "", "Credenciales", true),
-        new(NavPage.Favorites, "", "Favoritos"),
-        new(NavPage.Categories, "", "Categorías"),
-        new(NavPage.Backups, "", "Copias de seguridad", true),
-        new(NavPage.Settings, "", "Configuración"),
+        new(NavPage.Dashboard, "", "Inicio", 0),
+        new(NavPage.AllMachines, "", "Todas las máquinas", 1),
+        new(NavPage.VMware, "", "VMware", 1),
+        new(NavPage.VirtualBox, "", "VirtualBox", 1),
+        new(NavPage.HyperV, "", "Hyper-V", 1),
+        new(NavPage.Wsl, "", "WSL", 1),
+        new(NavPage.Docker, "", "Docker", 1),
+        new(NavPage.Manual, "", "Máquinas manuales", 1),
+        new(NavPage.Servers, "", "Servidores", 1),
+        new(NavPage.Credentials, "", "Credenciales", 2),
+        new(NavPage.Favorites, "", "Favoritos", 2),
+        new(NavPage.Categories, "", "Categorías", 2),
+        new(NavPage.Backups, "", "Copias de seguridad", 3),
+        new(NavPage.Settings, "", "Configuración", 3),
     ];
 
     [ObservableProperty] NavPage _currentNav = NavPage.Dashboard;
@@ -94,30 +95,27 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<NavItem> VisibleNav { get; } = new();
     public double UiScale => Math.Clamp(Settings.Current.UiScale, 0.8, 1.5);
 
-    /// <summary>Rebuilds the sidebar from the personalization settings; a hidden group's separator moves to its first visible item.</summary>
+    /// <summary>The sidebar in the user's order (Configuración → Personalización); new pages keep their default place.</summary>
+    public IReadOnlyList<NavItem> OrderedNav => SidebarLayout.Order(Nav, Settings.Current.NavOrder);
+
+    /// <summary>Rebuilds the sidebar from the personalization settings: order, hidden pages and hypervisor modules.</summary>
     void ApplyLayout()
     {
-        var hidden = Settings.Current.HiddenNav;
+        var current = CurrentNav;
         VisibleNav.Clear();
-        bool pendingSeparator = false;
-        foreach (var n in Nav)
-        {
-            pendingSeparator |= n.SectionStart;
-            if (n.CanHide && hidden.Contains(n.Page.ToString())) continue;
-            if (n.Hypervisor is { } k && !ShowsHypervisor(k)) continue;
-            VisibleNav.Add(n with { SectionStart = pendingSeparator });
-            pendingSeparator = false;
-        }
+        foreach (var n in SidebarLayout.Visible(OrderedNav, Settings.Current.HiddenNav, n => n.Hypervisor is not { } k || ShowsHypervisor(k)))
+            VisibleNav.Add(n);
         OnPropertyChanged(nameof(UiScale));
         OnPropertyChanged(nameof(CurrentNav)); // rebuilding the list cleared the sidebar selection
+        // The page on screen was hidden: move to one that is still in the sidebar (only when the vault is open).
+        if (Vault.IsUnlocked && CurrentPage is not null && VisibleNav.All(n => n.Page != current) && current != NavPage.Settings) Navigate(StartPage);
     }
 
     /// <summary>A hypervisor page shows when its module is on, unless detection found it missing and it has no stored machines.</summary>
     bool ShowsHypervisor(HypervisorKind k) =>
         Inventory.For(k) is not null && Inventory.IsEnabled(k) && (!Inventory.Status.TryGetValue(k, out var st) || st.Installed || Vault.Machines.Any(m => m.Hypervisor == k));
 
-    public NavPage StartPage =>
-        Enum.TryParse<NavPage>(Settings.Current.StartPage, out var p) && VisibleNav.Any(n => n.Page == p) ? p : NavPage.Dashboard;
+    public NavPage StartPage => SidebarLayout.StartPage(VisibleNav, Settings.Current.StartPage);
 
     async void OnUnlocked()
     {
