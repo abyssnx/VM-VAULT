@@ -185,6 +185,7 @@ public sealed class WindowsConnectionLauncher : IConnectionLauncher
 [SupportedOSPlatform("windows")]
 public static partial class WindowsShell
 {
+    // Internal identity, never shown. Changing it would break icons already pinned to the taskbar (keep in sync with VMVault.iss).
     public const string AppUserModelId = "Ares.VMVault";
     [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial int SetCurrentProcessExplicitAppUserModelID(string appId);
     public static void SetAppUserModelId() => SetCurrentProcessExplicitAppUserModelID(AppUserModelId);

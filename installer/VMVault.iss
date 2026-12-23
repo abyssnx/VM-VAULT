@@ -11,6 +11,7 @@
 
 #define AppName "VM Vault"
 #define AppExe "VMVault.exe"
+; Internal taskbar identity, never shown. Changing it would break icons already pinned by users.
 #define AppId "Ares.VMVault"
 
 [Setup]
@@ -18,7 +19,10 @@ AppId={{8C2E1F4B-5A7D-4E39-9B1C-6F0D2A3E7B51}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Ares
+AppPublisher=Abyss
+AppPublisherURL=https://github.com/abyssnx
+AppCopyright=© 2026 Abyss
+InfoBeforeFile=aviso-sin-firma.txt
 DefaultDirName={autopf}\VM Vault
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes

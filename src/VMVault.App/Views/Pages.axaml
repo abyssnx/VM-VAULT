@@ -791,12 +791,25 @@
                     </StackPanel>
                 </Border>
 
-                <Border Classes="card">
+                <Border Classes="card" Margin="0,0,0,14">
                     <StackPanel>
                         <TextBlock Text="Conexiones rápidas" Classes="h2"/>
                         <TextBlock Text="{Binding Tools}" TextWrapping="Wrap"/>
                         <TextBlock Classes="muted small" Margin="0,6,0,0"
                                    Text="Por seguridad las contraseñas nunca se pasan por línea de comandos: se abre el cliente y se copia la contraseña al portapapeles cuando la necesites."/>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel>
+                        <TextBlock Text="Acerca de" Classes="h2"/>
+                        <TextBlock TextWrapping="Wrap"><Run Text="Creado por "/><Run Text="{Binding Author, Mode=OneWay}"/><Run Text=" · código abierto con licencia MIT, sin garantía"/></TextBlock>
+                        <SelectableTextBlock Text="github.com/abyssnx/VM-VAULT" Classes="mono" FontSize="12" Margin="0,2,0,10"/>
+                        <TextBlock Text="Aplicación sin firma digital" FontWeight="SemiBold"/>
+                        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="No se ha pagado un certificado de firma de código, así que el sistema no puede confirmar quién la publica ni si el archivo se ha modificado. Por eso puede mostrar un aviso de editor desconocido, y algunos antivirus o equipos de empresa pueden bloquearla."/>
+                        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="Descárgala solo desde su página de GitHub y compara el archivo con SHA256SUMS.txt. La firma no influye en el cifrado de la bóveda. VM Vault tampoco ha sido auditada por terceros."/>
                     </StackPanel>
                 </Border>
             </StackPanel>

@@ -67,6 +67,12 @@ El módulo Hyper-V ejecuta `powershell.exe` con scripts constantes. El único va
 - **API de Proxmox (solo lectura).** El token se guarda como credencial cifrada del servidor. Su secreto se descifra solo para construir la cabecera `Authorization` de las peticiones; esa cabecera es una cadena gestionada que no puede ponerse a cero (misma limitación que mostrar o copiar una contraseña) y no se registra en ningún sitio. Solo se hacen peticiones GET, sin redirecciones. Se recomienda un token con el rol PVEAuditor: VM Vault no necesita más.
 - **TLS con Proxmox.** El certificado se verifica siempre. Si el sistema no confía en él, VM Vault muestra su huella SHA-256 y, solo si el usuario la confirma, guarda esa huella en el registro del servidor y acepta exactamente ese certificado para ese servidor. Un certificado distinto vuelve a preguntar. Nunca se desactiva la validación de forma general.
 
+## Ejecutables sin firma digital
+
+- El instalador y los ejecutables no llevan firma de código porque no se ha pagado un certificado (en macOS solo hay una firma ad hoc, que no identifica al autor). El sistema no puede verificar el editor ni detectar por sí mismo un archivo modificado.
+- `SHA256SUMS.txt` detecta descargas dañadas o alteradas por el camino. No protege si alguien compromete la cuenta o la release de GitHub, porque podría cambiar también las sumas.
+- La falta de firma no afecta al cifrado de la bóveda.
+
 ## Importación y exportación
 
 - La exportación es siempre la bóveda cifrada. No hay exportación en claro.

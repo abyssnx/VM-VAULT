@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Reflection;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VMVault.Presentation.Services;
@@ -284,6 +285,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string Hypervisors { get; }
     public string DataDir => _main.Paths.DataDir + (_main.Paths.Portable ? " (modo portable)" : "");
     public string Version => typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "";
+    public string Author => typeof(SettingsViewModel).Assembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? "";
     public string PlatformName => _main.Platform.Name;
     public string IntegrationTitle => $"Integración con {PlatformName}";
     public string StartWithSystemText => $"Iniciar con {PlatformName}";

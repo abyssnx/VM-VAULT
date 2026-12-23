@@ -1,0 +1,16 @@
+﻿VM Vault: aplicación sin firma digital
+
+Creada por Abyss (github.com/abyssnx). Código abierto con licencia MIT, sin garantía.
+
+No se ha pagado un certificado de firma de código para esta aplicación. Esto implica que:
+
+- Windows puede mostrar un aviso de SmartScreen o de editor desconocido.
+- Windows no puede confirmar quién ha publicado el archivo ni si se ha modificado.
+- Algunos antivirus o equipos de empresa pueden bloquearla.
+
+Instálala solo si la has descargado de:
+https://github.com/abyssnx/VM-VAULT/releases
+
+En esa página está SHA256SUMS.txt, para comprobar que tu descarga coincide con la publicada.
+
+La falta de firma no influye en el cifrado de la bóveda. VM Vault no ha sido auditada por terceros.

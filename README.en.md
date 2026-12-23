@@ -44,7 +44,15 @@ A desktop app for Windows 10/11 (Linux and macOS in progress) that keeps the inv
 
 Every package is self-contained: **you don't need to install .NET**. Use `SHA256SUMS.txt` to check your download.
 
-The executables are **not signed** with a developer certificate, so Windows and macOS will warn you the first time (see below).
+### Unsigned application
+
+The executables are **not signed**: no code signing certificate has been paid for. This means that:
+
+- Windows (SmartScreen) and macOS (Gatekeeper) may show an unknown publisher warning. See below for how to continue.
+- The system cannot confirm that the file was published by Abyss or that nobody has modified it.
+- Some antivirus products, Windows 11 Smart App Control or company device policies may block them.
+
+Download them only from [this repository's releases](https://github.com/abyssnx/VM-VAULT/releases) and compare the file with `SHA256SUMS.txt`. That check detects downloads damaged or altered in transit, but it does not replace a signature. The missing signature has no effect on the vault's encryption.
 
 ## Install
 
@@ -104,4 +112,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests in English are 
 
 ## License
 
-[MIT](LICENSE) © 2026 Ares (abyssnx).
+[MIT](LICENSE) © 2026 Abyss ([abyssnx](https://github.com/abyssnx)). You may use, modify and distribute VM Vault for free; it comes with no warranty. The executables being unsigned does not affect this license.

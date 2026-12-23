@@ -4,6 +4,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Añadido
+- **Aviso de aplicación sin firma digital** en *Configuración → Acerca de*, en una página del instalador, en los README y en `SECURITY.md`: qué implica no haber pagado un certificado de firma de código y cómo comprobar la descarga.
+
+### Cambiado
+- El creador pasa a ser **Abyss** en la licencia, el instalador, las propiedades del ejecutable y la documentación. El identificador interno de la barra de tareas no cambia, para conservar los iconos ya anclados.
+
 ## [0.8.0] - 2026-12-22
 
 Barra lateral a medida y ventanas que siempre caben en la pantalla. El formato de la bóveda no cambia respecto a 0.7.0 (esquema v2).

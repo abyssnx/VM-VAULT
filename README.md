@@ -43,7 +43,15 @@ Aplicación de escritorio para Windows 10/11 (y, en desarrollo, Linux) que centr
 
 Todos los paquetes son autocontenidos: **no hace falta instalar .NET**. Junto a ellos está `SHA256SUMS.txt` para comprobar que la descarga no se ha alterado.
 
-Los ejecutables **no están firmados** con un certificado de desarrollador, así que Windows y macOS mostrarán un aviso la primera vez (abajo se explica cómo continuar).
+### Aplicación sin firma digital
+
+Los ejecutables **no están firmados**: no se ha pagado un certificado de firma de código. Esto implica que:
+
+- Windows (SmartScreen) y macOS (Gatekeeper) pueden mostrar un aviso de editor desconocido. Abajo se explica cómo continuar.
+- El sistema no puede confirmar que el archivo lo ha publicado Abyss ni que nadie lo ha modificado.
+- Algunos antivirus, el Control inteligente de aplicaciones de Windows 11 o las políticas de un equipo de empresa pueden bloquearlos.
+
+Descárgalos solo desde las [releases de este repositorio](https://github.com/abyssnx/VM-VAULT/releases) y compara el archivo con `SHA256SUMS.txt`. Esa comprobación detecta descargas dañadas o alteradas por el camino, pero no sustituye a una firma. La falta de firma no influye en el cifrado de la bóveda.
 
 ## Instalación
 
@@ -145,4 +153,4 @@ Actualizar o desinstalar **nunca** borra la bóveda.
 
 ## Licencia
 
-[MIT](LICENSE) © 2026 Ares (abyssnx).
+[MIT](LICENSE) © 2026 Abyss ([abyssnx](https://github.com/abyssnx)). Puedes usar, modificar y distribuir VM Vault gratis; se ofrece sin garantía. Que los ejecutables no estén firmados no afecta a esta licencia.
