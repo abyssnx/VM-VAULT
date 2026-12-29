@@ -2,20 +2,20 @@
 
 ## Hecho
 - **0.8.0**: barra lateral personalizable (mostrar, ocultar y reordenar apartados) y ventanas ajustadas al área de trabajo de la pantalla.
-- **0.7.0**: fase 1 multiplataforma: interfaz en Avalonia, lógica separada en `VMVault.Presentation`, arranque en Linux.
-
-## Multiplataforma
-- **Fase 2 · Linux**: módulo KVM/libvirt (`virsh`), rutas de VBoxManage/vmrun en Linux, desbloqueo opcional con libsecret, bloqueo al bloquear la sesión e inactividad del sistema (D-Bus/logind), autoarranque XDG, SSH en el terminal y RDP con xfreerdp/Remmina, paquetes AppImage y .deb, CI de Linux con artefactos.
-- **Fase 3 · macOS**: CI y paquete sin pruebas reales hasta disponer de un equipo.
-- **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
+- **0.7.0**: fase 1 multiplataforma: interfaz en Avalonia, lógica separada en `VMVault.Presentation`, arranque en Linux, apartado «Servidores», inventario de Proxmox VE por API y paquetes para Linux y macOS (experimental).
 - **0.6.0**: informe de salud, snapshots (crear/restaurar) y plantillas de laboratorio.
 - **0.5.0**: módulos WSL y Docker; apartados de hipervisores no instalados ocultos.
 - **0.4.0**: hipervisores como módulos activables y módulo Hyper-V.
 - **0.3.0**: interfaz personalizable y asistente de primer inicio.
 - **0.2.1**: color de marca propio, etiquetas de estado e hipervisor, textos guía y estados vacíos.
 - **0.2.0**: cierre de ventanas secundarias al bloquear, espera progresiva tras fallos de desbloqueo, actualización sobre 0.1.0 verificada, aviso de valores fuera de rango en Configuración, CI en GitHub Actions y búsqueda rápida Ctrl+K.
+- **0.1.0**: fases 1 a 7 y 10 del plan: arquitectura, bóveda cifrada, interfaz y credenciales, VirtualBox, VMware, organización y conexiones, copias e integración con Windows, instalador.
 
-## 0.3.0 — siguiente
+## Multiplataforma
+- **Fase 2 · Linux**: módulo KVM/libvirt (`virsh`), rutas de VBoxManage/vmrun en Linux, desbloqueo opcional con libsecret, bloqueo al bloquear la sesión e inactividad del sistema (D-Bus/logind), autoarranque XDG, SSH en el terminal y RDP con xfreerdp/Remmina, paquete .deb. ~~AppImage y tar.gz~~, ~~CI de Linux~~ (0.7.0).
+- **Fase 3 · macOS**: pruebas en un equipo real. ~~Paquete experimental en cada release~~ (0.7.0).
+
+## Siguiente (sin versión asignada)
 
 ### P1 · Rapidez de acceso a credenciales (objetivo principal de uso diario)
 7. **Atajos en el listado.** Ctrl+Shift+U y Ctrl+Shift+P copian el usuario y la contraseña de la credencial principal de la máquina seleccionada.
@@ -32,7 +32,7 @@
 15. Exportación de la documentación de una máquina a Markdown, sin contraseñas.
 16. ~~Proveedor Hyper-V~~ (0.4.0).
 17. ~~WSL y Docker~~ (0.5.0).
-18. ~~Apartado «Servidores» con acceso web~~ (sin publicar: Proxmox VE/Backup, ESXi, vCenter, XCP-ng, cortafuegos, NAS). ~~Inventario de solo lectura de Proxmox VE por API~~ (sin publicar). **Siguiente:** IPs de las VMs de Proxmox vía QEMU guest agent, acciones iniciar/apagar con un token con VM.PowerMgmt (con confirmación), y lectura de ESXi/vSphere, QEMU/KVM (libvirt por SSH), EVE-NG. GNS3 local (API en `localhost:3080`) cuando haya una instalación para probar.
+18. ~~Apartado «Servidores» con acceso web~~ (0.7.0: Proxmox VE/Backup, ESXi, vCenter, XCP-ng, cortafuegos, NAS). ~~Inventario de solo lectura de Proxmox VE por API~~ (0.7.0). **Siguiente:** IPs de las VMs de Proxmox vía QEMU guest agent, acciones iniciar/apagar con un token con VM.PowerMgmt (con confirmación), y lectura de ESXi/vSphere, QEMU/KVM (libvirt por SSH), EVE-NG. GNS3 local (API en `localhost:3080`) cuando haya una instalación para probar.
 
 ## Verificación pendiente
 | Qué | Cómo |
@@ -53,4 +53,4 @@
 - Revisión de licencias de las dependencias (MIT: CommunityToolkit.Mvvm, Konscious Argon2, Microsoft.Data.Sqlite, DI).
 
 ## Más adelante
-- Proxmox VE, localización a otros idiomas, firma de código, auditoría de seguridad externa.
+- Localización a otros idiomas, firma de código, auditoría de seguridad externa.
