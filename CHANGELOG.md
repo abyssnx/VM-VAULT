@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+## [0.8.1] - 2026-12-29
+
+Nuevo nombre del creador y aviso de aplicación sin firma. El formato de la bóveda no cambia (esquema v2).
+
 ### Añadido
 - **Aviso de aplicación sin firma digital** en *Configuración → Acerca de*, en una página del instalador, en los README y en `SECURITY.md`: qué implica no haber pagado un certificado de firma de código y cómo comprobar la descarga.
 
